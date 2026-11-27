@@ -92,52 +92,15 @@ struct AddTransactionView: View {
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: .zero) {
-            header
-
-            AmountHeaderView(
-                expression: viewModel.expressionText,
-                amount: viewModel.amountText,
-                isPlaceholder: viewModel.isAmountPlaceholder,
-                errorMessage: viewModel.errorMessage,
-                isCompact: isCompact,
-                keystrokes: viewModel.keystrokes
-            )
-
-            metaPills
-                .padding(.top, DS.Spacing.sm)
-
-            NoteField(text: $viewModel.note, isFocused: $isNoteFocused)
-                .padding(.top, Metrics.noteTop)
-
-            if viewModel.isTransfer {
-                transferSection
-                    .padding(.top, DS.Spacing.md)
-            } else {
-                carousel
-                    .padding(.top, DS.Spacing.md)
-                    .padding(.horizontal, -DS.Spacing.xl)
-            }
-
-            Spacer(minLength: isCompact ? .zero : DS.Spacing.sm)
-
-            CalculatorKeypad { key in
-                isNoteFocused = false
-                viewModel.input(key)
-            }
-            // Клавиши забирают место раньше пустого промежутка над ними
-            .layoutPriority(1)
-
-            saveButton
-                .padding(.top, Metrics.saveTop)
+        // GeometryReader в корне листа: иначе лист все равно поджимает экран под клавиатуру
+        // заметки, хотя `.ignoresSafeArea(.keyboard)` стоит
+        GeometryReader { _ in
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, DS.Spacing.xl)
-        .padding(.top, Metrics.topPadding)
-        .padding(.bottom, DS.Spacing.sm)
-        .background(DS.Color.bg)
-        .onGeometryChange(for: Bool.self) { $0.size.height < Metrics.compactHeight } action: { isCompact = $0 }
-        // Клавиатура заметки перекрывает калькулятор, а не сдвигает экран
+        // Клавиатура заметки перекрывает калькулятор, а не сдвигает и не сжимает экран
         .ignoresSafeArea(.keyboard)
+        .background(DS.Color.bg)
         .presentationDetents([.large])
         .presentationBackground(DS.Color.bg)
         .presentationCornerRadius(DS.Radius.sheet)
@@ -192,11 +155,59 @@ struct AddTransactionView: View {
         }
         .saveErrorAlert(isPresented: $viewModel.showingSaveError)
     }
+
 }
 
 // MARK: - Subviews
 
 private extension AddTransactionView {
+
+    /// Все содержимое листа: шапка, сумма, пилюли, заметка, лента или перевод, клавиатура
+    var content: some View {
+        VStack(spacing: .zero) {
+            header
+
+            AmountHeaderView(
+                expression: viewModel.expressionText,
+                amount: viewModel.amountText,
+                isPlaceholder: viewModel.isAmountPlaceholder,
+                errorMessage: viewModel.errorMessage,
+                isCompact: isCompact,
+                keystrokes: viewModel.keystrokes
+            )
+
+            metaPills
+                .padding(.top, DS.Spacing.sm)
+
+            NoteField(text: $viewModel.note, isFocused: $isNoteFocused)
+                .padding(.top, Metrics.noteTop)
+
+            if viewModel.isTransfer {
+                transferSection
+                    .padding(.top, DS.Spacing.md)
+            } else {
+                carousel
+                    .padding(.top, DS.Spacing.md)
+                    .padding(.horizontal, -DS.Spacing.xl)
+            }
+
+            Spacer(minLength: isCompact ? .zero : DS.Spacing.sm)
+
+            CalculatorKeypad { key in
+                isNoteFocused = false
+                viewModel.input(key)
+            }
+            // Клавиши забирают место раньше пустого промежутка над ними
+            .layoutPriority(1)
+
+            saveButton
+                .padding(.top, Metrics.saveTop)
+        }
+        .padding(.horizontal, DS.Spacing.xl)
+        .padding(.top, Metrics.topPadding)
+        .padding(.bottom, DS.Spacing.sm)
+        .onGeometryChange(for: Bool.self) { $0.size.height < Metrics.compactHeight } action: { isCompact = $0 }
+    }
 
     var header: some View {
         HStack(spacing: Metrics.headerSpacing) {

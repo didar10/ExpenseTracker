@@ -61,9 +61,14 @@ struct AmountHeaderView: View {
                 .padding(.top, isCompact ? .zero : DS.Spacing.sm)
                 .accessibilityHidden(expression == nil)
 
-            amountLine
+            // Сумма в overlay: ее ширина без ужатия не должна раздвигать экран.
+            // Высоту строки задает невидимая цифра того же шрифта — растет с Dynamic Type
+            Text(verbatim: "0")
+                .font(isCompact ? DS.Font.amountL : DS.Font.amountXL)
+                .hidden()
                 .frame(maxWidth: .infinity, minHeight: isCompact ? Metrics.compactAmountHeight : Metrics.amountHeight)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+                .overlay { amountLine }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(AppString.accessibilityAmount)
                 .accessibilityValue("\(amount) \(AppString.currencySymbol)")
