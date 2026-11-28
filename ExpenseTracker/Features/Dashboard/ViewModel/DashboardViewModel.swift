@@ -18,6 +18,10 @@ final class DashboardViewModel: ObservableObject {
     @Published var duplicatedTransaction: Transaction?
     @Published var showingAccountsView = false
     let transactionDeletion = TransactionDeletionState()
+    /// «Уменьшить движение»: View передает сюда значение из `@Environment(\.accessibilityReduceMotion)`
+    var reduceMotion = false {
+        didSet { transactionDeletion.reduceMotion = reduceMotion }
+    }
     @Published var showingMonthlyLimit = false
     /// Обновляется в полночь: «сегодня» в карточке лимита должно смениться без перезапуска
     @Published private(set) var today = Date.now
@@ -144,7 +148,7 @@ final class DashboardViewModel: ObservableObject {
     }
 
     func selectAccount(_ account: Account?) {
-        withAnimation(Self.animation(DS.Motion.toggle)) {
+        withAnimation(animation(DS.Motion.toggle)) {
             selectedAccount = account
         }
         showingAccountsView = false
@@ -168,19 +172,19 @@ final class DashboardViewModel: ObservableObject {
     }
 
     func changePeriod(_ period: StatisticsPeriod) {
-        withAnimation(Self.animation(DS.Motion.toggle)) {
+        withAnimation(animation(DS.Motion.toggle)) {
             periodStore.select(period)
         }
     }
 
     func goToPreviousPeriod() {
-        withAnimation(Self.animation(DS.Motion.toggle)) {
+        withAnimation(animation(DS.Motion.toggle)) {
             periodStore.goToPreviousPeriod()
         }
     }
 
     func goToNextPeriod() {
-        withAnimation(Self.animation(DS.Motion.toggle)) {
+        withAnimation(animation(DS.Motion.toggle)) {
             periodStore.goToNextPeriod()
         }
     }
@@ -194,8 +198,8 @@ final class DashboardViewModel: ObservableObject {
     // MARK: - Private Methods
 
     /// «Уменьшить движение» — изменения без анимации
-    private static func animation(_ animation: Animation) -> Animation? {
-        UIAccessibility.isReduceMotionEnabled ? nil : animation
+    private func animation(_ animation: Animation) -> Animation? {
+        reduceMotion ? nil : animation
     }
 
     /// Операции выбранного счета за выбранный период.

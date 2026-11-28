@@ -28,7 +28,7 @@ struct NoteField: View {
         .submitLabel(.done)
         .focused(isFocused)
         .onSubmit { isFocused.wrappedValue = false }
-        .padding(.horizontal, Metrics.horizontalPadding)
+        .padding(.horizontal, DS.NoteField.horizontalPadding)
         .frame(minHeight: DS.Size.control)
         .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.card))
         .brutalBorder(
@@ -38,13 +38,6 @@ struct NoteField: View {
         .contentShape(Rectangle())
         .onTapGesture { isFocused.wrappedValue = true }
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AddTransaction.html` (.note)
-    static let horizontalPadding: CGFloat = 14
 }
 
 // MARK: - Previews

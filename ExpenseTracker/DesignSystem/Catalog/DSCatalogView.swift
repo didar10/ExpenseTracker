@@ -84,11 +84,8 @@ private extension DSCatalogView {
     var strokesAndShadowsSection: some View {
         section(AppString.dsCatalogStrokesAndShadows) {
             LazyVGrid(columns: Layout.boxColumns, alignment: .leading, spacing: DS.Spacing.xl) {
-                box(caption: "1.5 · hard 3×3 · card") {
-                    tile(radius: DS.Radius.card).hardShadow()
-                }
-                box(caption: "1.5 · hardSmall 2×2 · control") {
-                    tile(radius: DS.Radius.control).hardShadow(.hardSmall)
+                box(caption: "1.5 · hard 3×3 · control") {
+                    tile(radius: DS.Radius.control).hardShadow()
                 }
                 box(caption: "1.5 · без тени · card") {
                     tile(radius: DS.Radius.card)

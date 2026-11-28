@@ -82,7 +82,7 @@ private extension AccountPickerSheetContent {
         } label: {
             Text(AppString.newAccountButton)
                 .font(DS.Font.body)
-                .frame(maxWidth: .infinity, minHeight: Metrics.newAccountHeight)
+                .frame(maxWidth: .infinity, minHeight: DS.AccountPickerSheet.newAccountHeight)
                 .overlay {
                     RoundedRectangle(cornerRadius: DS.Radius.control)
                         .strokeBorder(DS.Color.ink, style: StrokeStyle(lineWidth: DS.Stroke.regular, dash: DS.Stroke.dash))
@@ -100,7 +100,7 @@ struct AccountPickerRow: Identifiable {
     let title: String
     let balance: String
     let icon: Image
-    let color: Color
+    let color: DS.AccountColor
     /// Не nil — строка недоступна, справа метка: «Списание» на листе «Куда»
     var disabledTag: String?
 
@@ -108,7 +108,7 @@ struct AccountPickerRow: Identifiable {
         disabledTag != nil
     }
 
-    init(id: PersistentIdentifier?, title: String, balance: String, icon: Image, color: Color, disabledTag: String? = nil) {
+    init(id: PersistentIdentifier?, title: String, balance: String, icon: Image, color: DS.AccountColor, disabledTag: String? = nil) {
         self.id = id
         self.title = title
         self.balance = balance
@@ -123,7 +123,7 @@ struct AccountPickerRow: Identifiable {
             title: account.name,
             balance: MoneyFormat.money(account.currentBalance),
             icon: Image(systemName: account.icon),
-            color: DS.accountColor(named: account.color),
+            color: DS.AccountColor(name: account.color),
             disabledTag: disabledTag
         )
     }
@@ -161,11 +161,11 @@ struct AccountPickerList: View {
         } label: {
             HStack(spacing: DS.Spacing.md) {
                 row.icon
-                    .font(.system(size: DS.Size.iconM, weight: .semibold))
-                    .foregroundStyle(DS.Color.onColorFill)
-                    .frame(width: Metrics.cardWidth, height: Metrics.cardHeight)
-                    .background(row.color, in: RoundedRectangle(cornerRadius: Metrics.cardRadius))
-                    .brutalBorder(radius: Metrics.cardRadius)
+                    .dsIcon(DS.Size.iconM, weight: .semibold)
+                    .foregroundStyle(row.color.foreground)
+                    .frame(width: DS.AccountPickerSheet.cardWidth, height: DS.AccountPickerSheet.cardHeight)
+                    .background(row.color.color, in: RoundedRectangle(cornerRadius: DS.AccountPickerSheet.cardRadius))
+                    .brutalBorder(radius: DS.AccountPickerSheet.cardRadius)
 
                 VStack(alignment: .leading, spacing: .zero) {
                     Text(row.title)
@@ -184,13 +184,13 @@ struct AccountPickerList: View {
                     checkCircle(isSelected: isSelected)
                 }
             }
-            .padding(.leading, Metrics.leadingPadding)
-            .padding(.trailing, Metrics.trailingPadding)
+            .padding(.leading, DS.AccountPickerSheet.leadingPadding)
+            .padding(.trailing, DS.AccountPickerSheet.trailingPadding)
             .frame(minHeight: DS.Size.row)
             .background(isSelected ? DS.Color.accent : .clear)
             .foregroundStyle(isSelected ? DS.Color.onAccent : DS.Color.ink)
             .contentShape(Rectangle())
-            .opacity(row.isDisabled ? Metrics.disabledOpacity : 1)
+            .opacity(row.isDisabled ? DS.AccountPickerSheet.disabledOpacity : 1)
         }
         .buttonStyle(.outlineClickSegment)
         .disabled(row.isDisabled)
@@ -204,10 +204,10 @@ struct AccountPickerList: View {
         Text(tag)
             .dsLabel(font: DS.Font.labelSmall)
             .lineLimit(1)
-            .padding(.horizontal, Metrics.tagHorizontalPadding)
-            .padding(.vertical, Metrics.tagVerticalPadding)
+            .padding(.horizontal, DS.AccountPickerSheet.tagHorizontalPadding)
+            .padding(.vertical, DS.AccountPickerSheet.tagVerticalPadding)
             .overlay {
-                RoundedRectangle(cornerRadius: Metrics.tagRadius)
+                RoundedRectangle(cornerRadius: DS.AccountPickerSheet.tagRadius)
                     .strokeBorder(DS.Color.line, lineWidth: DS.Stroke.hairline)
             }
     }
@@ -221,30 +221,12 @@ struct AccountPickerList: View {
             .overlay {
                 if isSelected {
                     DS.Icon.checkmark
-                        .font(.system(size: DS.Size.iconXS, weight: .bold))
+                        .dsIcon(DS.Size.iconXS, weight: .bold)
                         .foregroundStyle(DS.Color.accent)
                 }
             }
-            .frame(width: Metrics.check, height: Metrics.check)
+            .frame(width: DS.AccountPickerSheet.check, height: DS.AccountPickerSheet.check)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AccountPicker.html` (.acc, .cd, .chk)
-    static let cardWidth: CGFloat = 46
-    static let cardHeight: CGFloat = 32
-    static let cardRadius: CGFloat = 7
-    static let check: CGFloat = 26
-    static let leadingPadding: CGFloat = 10
-    static let trailingPadding: CGFloat = 14
-    static let newAccountHeight: CGFloat = 46
-    /// `AddTransferPickTo.html` (.acc[disabled], .acc .tag)
-    static let disabledOpacity: CGFloat = 0.45
-    static let tagHorizontalPadding: CGFloat = 6
-    static let tagVerticalPadding: CGFloat = 3
-    static let tagRadius: CGFloat = 6
 }
 
 // MARK: - Previews
@@ -252,16 +234,16 @@ private enum Metrics {
 #if DEBUG
 private enum AccountPickerPreviewData {
     static let rows = [
-        AccountPickerRow(id: nil, title: "Freedom", balance: "49 300 ₸", icon: Image(systemName: "creditcard"), color: DS.CategoryColor.green.color),
-        AccountPickerRow(id: nil, title: "Kaspi Gold", balance: "78 300 ₸", icon: Image(systemName: "building.columns"), color: DS.CategoryColor.blue.color),
-        AccountPickerRow(id: nil, title: "Наличные", balance: "12 000 ₸", icon: Image(systemName: "banknote"), color: DS.CategoryColor.orange.color)
+        AccountPickerRow(id: nil, title: "Freedom", balance: "49 300 ₸", icon: Image(systemName: "creditcard"), color: .green),
+        AccountPickerRow(id: nil, title: "Kaspi Gold", balance: "78 300 ₸", icon: Image(systemName: "building.columns"), color: .blue),
+        AccountPickerRow(id: nil, title: "Наличные", balance: "12 000 ₸", icon: Image(systemName: "banknote"), color: .orange)
     ]
 
     /// Лист «Куда»: счет списания недоступен
     static let transferRows = [
         rows[0],
         AccountPickerRow(id: nil, title: "Kaspi Gold", balance: "78 300 ₸", icon: Image(systemName: "building.columns"),
-                         color: DS.CategoryColor.blue.color, disabledTag: "Списание"),
+                         color: .blue, disabledTag: "Списание"),
         rows[2]
     ]
 }
@@ -281,17 +263,32 @@ private enum AccountPickerPreviewData {
         .preferredColorScheme(.dark)
 }
 
-#Preview("Пусто") {
+#Preview("Пусто · светлая") {
     AccountPickerSheetContent(selectedAccount: nil) { _ in }
         .padding(DS.Spacing.xl)
         .background(DS.Color.bg)
         .fixture(FixtureEnvironment(.empty))
 }
 
-#Preview("Список без данных") {
+#Preview("Пусто · темная") {
+    AccountPickerSheetContent(selectedAccount: nil) { _ in }
+        .padding(DS.Spacing.xl)
+        .background(DS.Color.bg)
+        .fixture(FixtureEnvironment(.empty))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Список без данных · светлая") {
     AccountPickerList(rows: AccountPickerPreviewData.rows, selectedID: nil) { _ in }
         .padding(DS.Spacing.xl)
         .background(DS.Color.bg)
+}
+
+#Preview("Список без данных · темная") {
+    AccountPickerList(rows: AccountPickerPreviewData.rows, selectedID: nil) { _ in }
+        .padding(DS.Spacing.xl)
+        .background(DS.Color.bg)
+        .preferredColorScheme(.dark)
 }
 
 #Preview("Перевод: счет списания недоступен · светлая") {

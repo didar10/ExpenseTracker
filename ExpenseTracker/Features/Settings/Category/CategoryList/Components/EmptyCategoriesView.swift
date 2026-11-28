@@ -7,7 +7,7 @@ struct EmptyCategoriesView: View {
         Card(style: .dashed, padding: nil) {
             VStack(spacing: .zero) {
                 Image(systemName: "tag")
-                    .font(.system(size: DS.Size.iconAdd, weight: .semibold))
+                    .dsIcon(DS.Size.iconAdd, weight: .semibold)
                     .foregroundStyle(DS.Color.onAccent)
                     .frame(width: DS.CategoryManagement.emptyIconSize, height: DS.CategoryManagement.emptyIconSize)
                     .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.card))
@@ -32,7 +32,9 @@ struct EmptyCategoriesView: View {
     }
 }
 
+#if DEBUG
 #Preview("Пусто") { EmptyCategoriesView(onCreateTap: {}).padding().background(DS.Color.bg) }
 #Preview("Пусто · тёмная") {
     EmptyCategoriesView(onCreateTap: {}).padding().background(DS.Color.bg).preferredColorScheme(.dark)
 }
+#endif

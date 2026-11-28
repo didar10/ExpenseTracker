@@ -13,7 +13,7 @@ struct AccountPreviewCard: View {
         VStack(alignment: .leading, spacing: .zero) {
             HStack(alignment: .top, spacing: DS.Spacing.md) {
                 Image(systemName: icon)
-                    .font(.system(size: DS.Size.iconM, weight: .semibold))
+                    .dsIcon(DS.Size.iconM, weight: .semibold)
                     .foregroundStyle(DS.Color.ink)
                     .frame(width: DS.AccountForm.iconSize, height: DS.AccountForm.iconSize)
                     .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.AccountForm.iconRadius))
@@ -38,11 +38,11 @@ struct AccountPreviewCard: View {
         .frame(height: height)
         .background(color.color, in: RoundedRectangle(cornerRadius: DS.AccountForm.previewRadius))
         .brutalBorder(radius: DS.AccountForm.previewRadius)
-        .hardShadow()
         .accessibilityElement(children: .combine)
     }
 }
 
+#if DEBUG
 #Preview("Светлая") {
     DSPreviewGallery {
         AccountPreviewCard(name: "", amount: 0, icon: AccountKind.card.icon, color: .yellow)
@@ -55,3 +55,4 @@ struct AccountPreviewCard: View {
         AccountPreviewCard(name: "Наличные", amount: 32_000, icon: AccountKind.cash.icon, color: .green)
     }.preferredColorScheme(.dark)
 }
+#endif

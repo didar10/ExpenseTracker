@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-/// Индикатор страниц: активная точка вытягивается в капсулу и берет цвет страницы.
-/// Системный индикатор TabView не умеет ни того, ни другого
+/// Индикатор страниц: активная точка вытягивается в капсулу цвета ink.
+/// Системный индикатор TabView этого не умеет
 struct OnboardingPageIndicatorView: View {
 
     // MARK: - Properties
@@ -16,17 +16,22 @@ struct OnboardingPageIndicatorView: View {
     let pages: [OnboardingPage]
     let currentPage: OnboardingPage
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     // MARK: - Body
 
     var body: some View {
-        HStack(spacing: AppSpacing.smaller) {
+        HStack(spacing: DS.Spacing.xsPlus) {
             ForEach(pages) { page in
                 Capsule()
-                    .fill(fillColor(for: page))
-                    .frame(width: width(for: page), height: AppSize.pageIndicatorDot)
+                    .fill(page == currentPage ? DS.Color.ink : DS.Color.inkDisabled)
+                    .frame(
+                        width: page == currentPage ? DS.InfoScreens.pageDotActive : DS.InfoScreens.pageDot,
+                        height: DS.InfoScreens.pageDot
+                    )
             }
         }
-        .animation(.spring(response: Constants.response, dampingFraction: Constants.dampingFraction), value: currentPage)
+        .animation(reduceMotion ? nil : DS.Motion.tabSwitch, value: currentPage)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             AppString.onboardingPagePosition(
@@ -37,34 +42,19 @@ struct OnboardingPageIndicatorView: View {
     }
 }
 
-// MARK: - Private Methods
+// MARK: - Previews
 
-private extension OnboardingPageIndicatorView {
+#if DEBUG
+#Preview("Светлая") { indicatorPreview }
+#Preview("Тёмная") { indicatorPreview.preferredColorScheme(.dark) }
 
-    func width(for page: OnboardingPage) -> CGFloat {
-        page == currentPage ? AppSize.pageIndicatorActiveDot : AppSize.pageIndicatorDot
-    }
-
-    func fillColor(for page: OnboardingPage) -> Color {
-        page == currentPage ? currentPage.accentColor : AppColor.neutralFill
-    }
-}
-
-// MARK: - Constants
-
-private extension OnboardingPageIndicatorView {
-
-    enum Constants {
-        static let response: Double = 0.35
-        static let dampingFraction: Double = 0.85
-    }
-}
-
-#Preview {
-    VStack(spacing: AppSpacing.xLarge) {
+@MainActor
+private var indicatorPreview: some View {
+    VStack(spacing: DS.Spacing.xl) {
         OnboardingPageIndicatorView(pages: OnboardingPage.allCases, currentPage: .welcome)
         OnboardingPageIndicatorView(pages: OnboardingPage.allCases, currentPage: .statistics)
     }
-    .padding(AppSpacing.large)
-    .background(AppColor.background)
+    .padding(DS.Spacing.lg)
+    .background(DS.Color.bg)
 }
+#endif

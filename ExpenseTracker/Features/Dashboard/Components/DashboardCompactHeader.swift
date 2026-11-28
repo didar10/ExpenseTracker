@@ -30,7 +30,7 @@ struct DashboardCompactHeader<PeriodControl: View>: View {
                     .font(DS.Font.amountS)
                     .foregroundStyle(DS.Color.ink)
                     .lineLimit(1)
-                    .minimumScaleFactor(Metrics.minimumScale)
+                    .minimumScaleFactor(DS.CompactHeader.minimumScale)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
@@ -38,8 +38,8 @@ struct DashboardCompactHeader<PeriodControl: View>: View {
             periodControl
         }
         .padding(.horizontal, DS.Spacing.xl)
-        .padding(.top, Metrics.topPadding)
-        .padding(.bottom, Metrics.bottomPadding)
+        .padding(.top, DS.CompactHeader.topPadding)
+        .padding(.bottom, DS.CompactHeader.bottomPadding)
         .background(DS.Color.bg.ignoresSafeArea(edges: .top))
         .overlay(alignment: .bottom) {
             Rectangle()
@@ -47,15 +47,6 @@ struct DashboardCompactHeader<PeriodControl: View>: View {
                 .frame(height: DS.Stroke.regular)
         }
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/MainScrolled.html`
-    static let topPadding: CGFloat = 6
-    static let bottomPadding: CGFloat = 10
-    static let minimumScale: CGFloat = 0.6
 }
 
 // MARK: - Previews

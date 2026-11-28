@@ -55,7 +55,7 @@ struct MonthlyLimitView: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             amount
-                .padding(.top, Metrics.descriptionBottom)
+                .padding(.top, DS.MonthlyLimit.descriptionBottom)
 
             perDay
                 .padding(.top, DS.Spacing.xs)
@@ -88,7 +88,7 @@ private extension MonthlyLimitView {
                 .font(DS.Font.amountXL)
                 .foregroundStyle(viewModel.isEmpty ? DS.Color.ink2 : DS.Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.amountMinimumScale)
+                .minimumScaleFactor(DS.MonthlyLimit.amountMinimumScale)
                 .contentTransition(.numericText())
                 .animation(reduceMotion ? nil : DS.Motion.press, value: viewModel.digits)
 
@@ -111,7 +111,7 @@ private extension MonthlyLimitView {
     }
 
     var actions: some View {
-        VStack(spacing: Metrics.buttonSpacing) {
+        VStack(spacing: DS.MonthlyLimit.buttonSpacing) {
             PrimaryButton(title: viewModel.saveButtonTitle, action: save)
                 .disabled(!viewModel.canSave)
 
@@ -140,15 +140,6 @@ private extension MonthlyLimitView {
         viewModel.removeLimit()
         dismiss()
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/MonthlyLimit.html`
-    static let descriptionBottom: CGFloat = 14
-    static let buttonSpacing: CGFloat = 10
-    static let amountMinimumScale: CGFloat = 0.5
 }
 
 // MARK: - Previews
@@ -186,11 +177,20 @@ private struct MonthlyLimitPreview: View {
         .preferredColorScheme(.dark)
 }
 
-#Preview("Лист поверх экрана") {
+#Preview("Лист поверх экрана · светлая") {
     let fixture = FixtureEnvironment(.sample)
 
     BudgetsView(limitStore: fixture.limitStore)
         .monthlyLimitSheet(isPresented: .constant(true), limitStore: fixture.limitStore)
         .fixture(fixture)
+}
+
+#Preview("Лист поверх экрана · темная") {
+    let fixture = FixtureEnvironment(.sample)
+
+    BudgetsView(limitStore: fixture.limitStore)
+        .monthlyLimitSheet(isPresented: .constant(true), limitStore: fixture.limitStore)
+        .fixture(fixture)
+        .preferredColorScheme(.dark)
 }
 #endif

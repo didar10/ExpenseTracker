@@ -25,7 +25,7 @@ struct IconPicker: View {
                 let selected = icon == selection
                 Button { selection = icon } label: {
                     Image(systemName: icon)
-                        .font(.system(size: DS.Size.iconL, weight: .semibold))
+                        .dsIcon(DS.Size.iconL, weight: .semibold)
                         .frame(maxWidth: .infinity)
                         .frame(height: DS.CategoryForm.iconCellHeight)
                 }
@@ -34,8 +34,7 @@ struct IconPicker: View {
                     fill: selected ? DS.Color.accent : DS.Color.surface,
                     foreground: selected ? DS.Color.onAccent : DS.Color.ink
                 ))
-                // Тень — признак выбранной иконки (`AddCategory.html`, .icg span.on), а не кнопки
-                .hardShadow(.hardSmall, color: selected ? DS.Color.ink : .clear)
+                .accessibilityLabel(AppString.categoryIconName(icon))
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
@@ -44,7 +43,9 @@ struct IconPicker: View {
     }
 }
 
+#if DEBUG
 #Preview("Светлая") { IconPicker(selection: .constant("basket")).padding(DS.Spacing.xl).background(DS.Color.bg) }
 #Preview("Тёмная") {
     IconPicker(selection: .constant("cup.and.saucer")).padding(DS.Spacing.xl).background(DS.Color.bg).preferredColorScheme(.dark)
 }
+#endif

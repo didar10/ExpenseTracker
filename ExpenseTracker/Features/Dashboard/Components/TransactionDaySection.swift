@@ -65,8 +65,8 @@ private extension TransactionDaySection {
                 .foregroundStyle(DS.Color.ink2)
                 .accessibilityLabel("\(MoneyFormat.signed(section.total)) \(AppString.currencySymbol)")
         }
-        .padding(.horizontal, Metrics.headerInset)
-        .padding(.top, Metrics.headerTop)
+        .padding(.horizontal, DS.DaySection.headerInset)
+        .padding(.top, DS.DaySection.headerTop)
         .padding(.bottom, DS.Spacing.sm)
     }
 }
@@ -149,14 +149,6 @@ enum DayTitle {
         if calendar.isDateInYesterday(date) { return AppString.yesterday }
         return formatter.string(from: date)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Main.html` (.dayh)
-    static let headerTop: CGFloat = 22
-    static let headerInset: CGFloat = 2
 }
 
 // MARK: - Previews

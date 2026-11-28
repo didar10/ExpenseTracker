@@ -44,7 +44,7 @@ struct OnboardingView: View {
 
             footer
         }
-        .background(AppColor.background)
+        .background(DS.Color.bg)
         .onAppear { isContentVisible = true }
         .onChange(of: viewModel.currentPage) { _, _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -61,18 +61,19 @@ private extension OnboardingView {
             Spacer()
 
             Button(action: handleSkip) {
-                AppText(AppString.onboardingSkip, style: .bodySmall, color: AppColor.textSecondary)
-                    .padding(.horizontal, AppSpacing.medium)
-                    .padding(.vertical, AppSpacing.small)
+                Text(AppString.onboardingSkip)
+                    .font(DS.Font.control)
+                    .padding(.horizontal, DS.Spacing.md)
+                    .frame(minHeight: DS.Size.control)
             }
-            .buttonStyle(PressableScaleButtonStyle())
+            .buttonStyle(.outlineClick)
             .opacity(viewModel.isSkipAvailable ? 1 : 0)
             .allowsHitTesting(viewModel.isSkipAvailable)
             .accessibilityHidden(!viewModel.isSkipAvailable)
             .animation(.easeOut(duration: Constants.fadeDuration), value: viewModel.isSkipAvailable)
         }
-        .frame(minHeight: AppSize.toolbarButton)
-        .padding(.horizontal, AppSpacing.small)
+        .padding(.horizontal, DS.Spacing.xl)
+        .padding(.top, DS.Spacing.sm)
     }
 
     /// Страницы листаются системным пейджингом: свайп идет за пальцем
@@ -91,14 +92,14 @@ private extension OnboardingView {
     }
 
     var footer: some View {
-        VStack(spacing: AppSpacing.xLarge) {
+        VStack(spacing: DS.Spacing.xl) {
             OnboardingPageIndicatorView(
                 pages: viewModel.pages,
                 currentPage: viewModel.currentPage
             )
             .onboardingAppearance(isVisible: isContentVisible, delay: Constants.indicatorDelay)
 
-            PrimaryActionButton(
+            PrimaryButton(
                 title: viewModel.primaryActionTitle,
                 action: handlePrimaryAction
             )
@@ -106,9 +107,9 @@ private extension OnboardingView {
             .animation(.easeOut(duration: Constants.fadeDuration), value: viewModel.primaryActionTitle)
             .onboardingAppearance(isVisible: isContentVisible, delay: Constants.buttonDelay)
         }
-        .padding(.horizontal, AppSpacing.large)
-        .padding(.top, AppSpacing.large)
-        .padding(.bottom, AppSpacing.xxLarge)
+        .padding(.horizontal, DS.Spacing.xl)
+        .padding(.top, DS.Spacing.lg)
+        .padding(.bottom, DS.Spacing.sm)
     }
 }
 
@@ -149,6 +150,15 @@ private extension OnboardingView {
     }
 }
 
-#Preview {
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Светлая") {
     OnboardingView(store: OnboardingStore())
 }
+
+#Preview("Тёмная") {
+    OnboardingView(store: OnboardingStore())
+        .preferredColorScheme(.dark)
+}
+#endif

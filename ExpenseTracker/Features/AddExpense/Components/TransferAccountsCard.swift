@@ -18,7 +18,7 @@ struct TransferAccountsCard: View {
     struct Row {
         let name: String
         let icon: Image
-        let color: Color
+        let color: DS.AccountColor
         /// «78 300 ₸»
         let balance: String
         /// «28 300 ₸»; nil — суммы еще нет
@@ -49,7 +49,7 @@ struct TransferAccountsCard: View {
         .brutalBorder(radius: DS.Radius.card, color: isOverdrawn ? DS.Color.danger : DS.Color.ink)
         .overlay(alignment: .trailing) {
             swapButton
-                .padding(.trailing, Metrics.swapInset)
+                .padding(.trailing, DS.TransferCard.swapInset)
         }
     }
 }
@@ -64,8 +64,8 @@ private extension TransferAccountsCard {
                 Text(label)
                     .dsLabel()
                     .lineLimit(1)
-                    .minimumScaleFactor(Metrics.labelMinimumScale)
-                    .frame(width: Metrics.labelWidth, alignment: .leading)
+                    .minimumScaleFactor(DS.TransferCard.labelMinimumScale)
+                    .frame(width: DS.TransferCard.labelWidth, alignment: .leading)
 
                 if let row {
                     accountChip(row)
@@ -80,9 +80,9 @@ private extension TransferAccountsCard {
                 }
             }
             // Справа место под ⇄
-            .padding(.trailing, Metrics.swapReserve)
-            .padding(.leading, Metrics.leadingPadding)
-            .frame(maxWidth: .infinity, minHeight: Metrics.rowHeight, alignment: .leading)
+            .padding(.trailing, DS.TransferCard.swapReserve)
+            .padding(.leading, DS.TransferCard.leadingPadding)
+            .frame(maxWidth: .infinity, minHeight: DS.TransferCard.rowHeight, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.outlineClickSegment)
@@ -93,21 +93,21 @@ private extension TransferAccountsCard {
 
     func accountChip(_ row: Row) -> some View {
         row.icon
-            .font(.system(size: DS.Size.iconS, weight: .semibold))
-            .foregroundStyle(DS.Color.onColorFill)
-            .frame(width: Metrics.chipWidth, height: Metrics.chipHeight)
-            .background(row.color, in: RoundedRectangle(cornerRadius: Metrics.chipRadius))
-            .brutalBorder(radius: Metrics.chipRadius)
+            .dsIcon(DS.Size.iconS, weight: .semibold)
+            .foregroundStyle(row.color.foreground)
+            .frame(width: DS.TransferCard.chipWidth, height: DS.TransferCard.chipHeight)
+            .background(row.color.color, in: RoundedRectangle(cornerRadius: DS.TransferCard.chipRadius))
+            .brutalBorder(radius: DS.TransferCard.chipRadius)
     }
 
     var placeholderChip: some View {
         DS.Icon.plus
-            .font(.system(size: DS.Size.iconS, weight: .semibold))
+            .dsIcon(DS.Size.iconS, weight: .semibold)
             .foregroundStyle(DS.Color.ink2)
-            .frame(width: Metrics.chipWidth, height: Metrics.chipHeight)
-            .background(DS.Color.bg, in: RoundedRectangle(cornerRadius: Metrics.chipRadius))
+            .frame(width: DS.TransferCard.chipWidth, height: DS.TransferCard.chipHeight)
+            .background(DS.Color.bg, in: RoundedRectangle(cornerRadius: DS.TransferCard.chipRadius))
             .overlay {
-                RoundedRectangle(cornerRadius: Metrics.chipRadius)
+                RoundedRectangle(cornerRadius: DS.TransferCard.chipRadius)
                     .strokeBorder(DS.Color.ink, style: StrokeStyle(lineWidth: DS.Stroke.regular, dash: DS.Stroke.dash))
             }
     }
@@ -122,7 +122,7 @@ private extension TransferAccountsCard {
             balanceText(row)
                 .font(DS.Font.moneySmall)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.balanceMinimumScale)
+                .minimumScaleFactor(DS.TransferCard.balanceMinimumScale)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -140,11 +140,11 @@ private extension TransferAccountsCard {
     var swapButton: some View {
         Button(action: onSwap) {
             DS.Icon.transfer
-                .font(.system(size: DS.Size.iconM, weight: .bold))
-                .frame(width: Metrics.swapSize, height: Metrics.swapSize)
+                .dsIcon(DS.Size.iconM, weight: .bold)
+                .frame(width: DS.TransferCard.swapSize, height: DS.TransferCard.swapSize)
         }
-        .buttonStyle(PressIntoShadowStyle(variant: .primary, radius: Metrics.swapRadius))
-        .frame(width: Metrics.swapSize, height: Metrics.swapSize)
+        .buttonStyle(PressIntoShadowStyle(variant: .primary, radius: DS.TransferCard.swapRadius))
+        .frame(width: DS.TransferCard.swapSize, height: DS.TransferCard.swapSize)
         .accessibilityLabel(AppString.transferSwap)
     }
 
@@ -162,47 +162,28 @@ private enum Constants {
     static let arrow = " → "
 }
 
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AddTransferFilled.html` (.tr, .ar, .k, .cd, .swap)
-    static let rowHeight: CGFloat = 62
-    static let leadingPadding: CGFloat = 10
-    static let labelWidth: CGFloat = 52
-    static let labelMinimumScale: CGFloat = 0.8
-    static let chipWidth: CGFloat = 40
-    static let chipHeight: CGFloat = 28
-    static let chipRadius: CGFloat = 7
-    static let balanceMinimumScale: CGFloat = 0.8
-    static let swapSize: CGFloat = 36
-    static let swapRadius: CGFloat = 10
-    static let swapInset: CGFloat = 12
-    /// Отступ текста справа: ⇄ 36 + зазор 8 (.t padding-right 44) + отступ строки 12
-    static let swapReserve: CGFloat = 56
-}
-
 // MARK: - Previews
 
 #if DEBUG
 private enum TransferCardPreviewData {
     static let kaspi = TransferAccountsCard.Row(
-        name: "Kaspi Gold", icon: Image(systemName: "building.columns"), color: DS.CategoryColor.blue.color,
+        name: "Kaspi Gold", icon: Image(systemName: "building.columns"), color: .blue,
         balance: "78 300 ₸", balanceAfter: "28 300 ₸"
     )
     static let cash = TransferAccountsCard.Row(
-        name: "Наличные", icon: Image(systemName: "banknote"), color: DS.CategoryColor.orange.color,
+        name: "Наличные", icon: Image(systemName: "banknote"), color: .orange,
         balance: "12 000 ₸", balanceAfter: "62 000 ₸"
     )
     static let freedom = TransferAccountsCard.Row(
-        name: "Freedom", icon: Image(systemName: "wallet.bifold"), color: DS.CategoryColor.green.color,
+        name: "Freedom", icon: Image(systemName: "wallet.bifold"), color: .green,
         balance: "49 300 ₸", balanceAfter: nil
     )
     static let cashOverdrawn = TransferAccountsCard.Row(
-        name: "Наличные", icon: Image(systemName: "banknote"), color: DS.CategoryColor.orange.color,
+        name: "Наличные", icon: Image(systemName: "banknote"), color: .orange,
         balance: "12 000 ₸", balanceAfter: "−38 000 ₸", isNegativeAfter: true
     )
     static let kaspiIncoming = TransferAccountsCard.Row(
-        name: "Kaspi Gold", icon: Image(systemName: "building.columns"), color: DS.CategoryColor.blue.color,
+        name: "Kaspi Gold", icon: Image(systemName: "building.columns"), color: .blue,
         balance: "78 300 ₸", balanceAfter: "128 300 ₸"
     )
 }

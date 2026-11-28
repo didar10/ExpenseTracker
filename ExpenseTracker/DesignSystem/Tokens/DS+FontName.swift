@@ -14,7 +14,6 @@ extension DS {
     enum FontName: String, CaseIterable {
         /// Заголовки экранов и крупные суммы
         case unboundedMedium = "Unbounded-Medium"
-        case unboundedSemiBold = "Unbounded-SemiBold"
         case unboundedBold = "Unbounded-Bold"
         /// Суммы в списках и цифровая клавиатура
         case jetBrainsMonoMedium = "JetBrainsMono-Medium"

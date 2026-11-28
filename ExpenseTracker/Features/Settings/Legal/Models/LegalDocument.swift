@@ -25,7 +25,8 @@ struct LegalDocument {
     /// Короткий заголовок в шапке шторки
     let shortTitle: String
     let icon: Image
-    let accentColor: Color
+    /// Заливка плиток документа: иконки во вводной карточке и номеров разделов
+    let color: DS.CategoryColor
     let updatedAt: String
     var intro: String?
     let sections: [Section]
@@ -36,7 +37,7 @@ struct LegalDocument {
         title: AppString.privacyPolicy,
         shortTitle: AppString.privacyPolicyShort,
         icon: AppImage.handRaised,
-        accentColor: AppColor.decorativePurple,
+        color: .purple,
         updatedAt: AppString.lastUpdated,
         sections: [
             Section(title: AppString.privacySection1Title, content: AppString.privacySection1Content),
@@ -53,7 +54,7 @@ struct LegalDocument {
         shortTitle: AppString.termsOfService,
         icon: AppImage.docText,
         // Красный означает в приложении расход и удаление — для документа берется акцент
-        accentColor: AppColor.accent,
+        color: .yellow,
         updatedAt: AppString.lastUpdated,
         intro: AppString.termsIntro,
         sections: [

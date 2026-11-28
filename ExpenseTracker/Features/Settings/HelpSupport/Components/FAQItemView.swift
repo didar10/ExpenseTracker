@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Вопрос из справки: карточка раскрывается по нажатию в любом месте строки
+/// Вопрос из справки: карточка раскрывается по нажатию в любом месте строки вопроса
 struct FAQItemView: View {
 
     // MARK: - Properties
@@ -19,62 +19,70 @@ struct FAQItemView: View {
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: 0) {
-            Button(action: onTap) {
-                question
-            }
-            .buttonStyle(HighlightRowButtonStyle(cornerRadius: AppRadius.medium))
+        Card(padding: nil) {
+            VStack(alignment: .leading, spacing: .zero) {
+                Button(action: onTap) {
+                    question
+                }
+                .buttonStyle(.outlineClickSegment)
+                .accessibilityHint(isExpanded ? AppString.collapseAnswer : AppString.expandAnswer)
+                .accessibilityAddTraits(isExpanded ? .isSelected : [])
 
-            if isExpanded {
-                Divider()
-                    .padding(.vertical, AppSpacing.medium)
+                if isExpanded {
+                    ListDivider()
 
-                AppText(item.answer, style: .bodySmaller, color: AppColor.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
+                    Text(item.answer)
+                        .font(DS.Font.bodySmall)
+                        .foregroundStyle(DS.Color.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                        .padding(.horizontal, DS.Spacing.lg)
+                        .padding(.vertical, DS.Spacing.md)
+                }
             }
         }
-        .padding(AppSpacing.large)
-        .card(cornerRadius: AppRadius.xLarge)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(isExpanded ? AppString.collapseAnswer : AppString.expandAnswer)
     }
 }
 
 // MARK: - Subviews
+
 private extension FAQItemView {
 
     var question: some View {
-        HStack(spacing: AppSpacing.medium) {
-            AppText(item.question, style: .bodySmall)
+        HStack(spacing: DS.Spacing.md) {
+            Text(item.question)
+                .font(DS.Font.bodyBold)
+                .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
 
-            expandIcon
+            // Одна и та же стрелка поворачивается, а не подменяется:
+            // раскрытие читается как продолжение нажатия
+            DS.Icon.chevronDown
+                .dsIcon(DS.Size.iconS, weight: .bold)
+                .rotationEffect(.degrees(isExpanded ? DS.InfoScreens.expandedChevronDegrees : .zero))
+                .accessibilityHidden(true)
         }
+        .padding(.horizontal, DS.Spacing.lg)
+        .padding(.vertical, DS.Spacing.md)
+        .frame(minHeight: DS.Settings.rowHeight)
         .contentShape(Rectangle())
     }
-
-    var expandIcon: some View {
-        AppImage.chevronDown
-            .font(.system(size: AppSize.glyphMedium, weight: .semibold))
-            .foregroundStyle(AppColor.textSecondary)
-            // Одна и та же иконка поворачивается, а не подменяется другой:
-            // раскрытие читается как продолжение нажатия
-            .rotationEffect(.degrees(isExpanded ? 180 : 0))
-            .frame(width: AppSize.iconSmall, height: AppSize.iconSmall)
-            .background(
-                Circle()
-                    .fill(AppColor.subtleFill)
-            )
-    }
 }
 
-#Preview {
-    VStack(spacing: AppSpacing.medium) {
-        FAQItemView(item: FAQItem.all[0], isExpanded: false, onTap: {})
-        FAQItemView(item: FAQItem.all[1], isExpanded: true, onTap: {})
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Светлая") { faqPreview }
+#Preview("Тёмная") { faqPreview.preferredColorScheme(.dark) }
+
+@MainActor
+private var faqPreview: some View {
+    VStack(spacing: DS.Spacing.smPlus) {
+        FAQItemView(item: FAQItem.all[0], isExpanded: false) {}
+        FAQItemView(item: FAQItem.all[1], isExpanded: true) {}
     }
-    .padding(AppSpacing.large)
-    .background(AppColor.background)
+    .padding(DS.Spacing.xl)
+    .background(DS.Color.bg)
 }
+#endif

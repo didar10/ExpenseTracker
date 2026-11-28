@@ -29,6 +29,23 @@ extension View {
             )
         })
     }
+
+    /// Сообщение без выбора: заголовок, текст и одна кнопка «ОК» без тени
+    func brutalNotice(
+        isPresented: Binding<Bool>,
+        title: String,
+        message: String? = nil,
+        buttonTitle: String = AppString.ok
+    ) -> some View {
+        modifier(BrutalOverlayPresenter(isPresented: isPresented) { dismiss in
+            BrutalNoticeCard(title: title, message: message, buttonTitle: buttonTitle) { dismiss(nil) }
+        })
+    }
+
+    /// Общее сообщение о том, что изменения не записались на диск
+    func saveErrorAlert(isPresented: Binding<Bool>) -> some View {
+        brutalNotice(isPresented: isPresented, title: AppString.saveFailedTitle, message: AppString.saveFailedMessage)
+    }
 }
 
 /// Карточка алерта. Отдельно от модификатора — для превью и снапшотов
@@ -45,6 +62,54 @@ struct BrutalAlertCard: View {
     // MARK: - Body
 
     var body: some View {
+        BrutalDialog(title: title, message: message) {
+            // Удаление — главное действие алерта: красная заливка и красная тень
+            Button(action: onConfirm) {
+                Text(confirmTitle)
+                    .font(DS.Font.buttonSmall)
+                    .frame(minHeight: DS.Size.menuRow)
+            }
+            .buttonStyle(PressIntoShadowStyle(variant: .dangerFilled))
+
+            // «Отмена» без тени — «щелчок обводки»
+            BrutalDialogButton(title: AppString.cancel, action: onCancel)
+        }
+    }
+}
+
+/// Карточка сообщения с одной кнопкой: ошибка сохранения и подобное
+struct BrutalNoticeCard: View {
+
+    // MARK: - Properties
+
+    let title: String
+    var message: String?
+    var buttonTitle: String = AppString.ok
+    let onDismiss: () -> Void
+
+    // MARK: - Body
+
+    var body: some View {
+        BrutalDialog(title: title, message: message) {
+            BrutalDialogButton(title: buttonTitle, action: onDismiss)
+        }
+    }
+}
+
+// MARK: - Layout
+
+/// Общая раскладка алерта: заголовок, текст и столбик кнопок
+private struct BrutalDialog<Buttons: View>: View {
+
+    // MARK: - Properties
+
+    let title: String
+    let message: String?
+    @ViewBuilder let buttons: Buttons
+
+    // MARK: - Body
+
+    var body: some View {
         VStack(spacing: .zero) {
             Text(title)
                 .font(DS.Font.dialogTitle)
@@ -55,49 +120,39 @@ struct BrutalAlertCard: View {
                 Text(message)
                     .font(DS.Font.bodySmall)
                     .foregroundStyle(DS.Color.ink2)
-                    .padding(.top, Metrics.messageTop)
+                    .padding(.top, DS.Spacing.xsPlus)
             }
 
-            VStack(spacing: Metrics.buttonSpacing) {
-                // Удаление — главное действие алерта: красная заливка и красная тень
-                Button(action: onConfirm) {
-                    Text(confirmTitle)
-                        .font(DS.Font.buttonSmall)
-                        .frame(minHeight: DS.Size.menuRow)
-                }
-                .buttonStyle(PressIntoShadowStyle(variant: .dangerFilled))
-
-                // «Отмена» без тени — «щелчок обводки»
-                Button(action: onCancel) {
-                    Text(AppString.cancel)
-                        .font(DS.Font.buttonSmall)
-                        .frame(maxWidth: .infinity, minHeight: DS.Size.menuRow)
-                }
-                .buttonStyle(.outlineClick)
+            VStack(spacing: DS.Spacing.smPlus) {
+                buttons
             }
             .padding(.top, DS.Spacing.lg)
         }
         .multilineTextAlignment(.center)
-        .padding(.top, Metrics.topPadding)
-        .padding(.horizontal, Metrics.horizontalPadding)
+        .padding(.top, DS.Spacing.xlPlus)
+        .padding(.horizontal, DS.Spacing.lgPlus)
         .padding(.bottom, DS.Spacing.lg)
-        .frame(maxWidth: Metrics.maxWidth)
+        .frame(maxWidth: DS.Size.dialogMaxWidth)
         .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.dialog))
         .brutalBorder(radius: DS.Radius.dialog)
         .padding(.horizontal, DS.Spacing.xxl)
     }
 }
 
-// MARK: - Metrics
+/// Кнопка алерта без тени — «щелчок обводки»
+private struct BrutalDialogButton: View {
 
-private enum Metrics {
-    /// Размеры из `Design/html/TxDeleteConfirm.html` (.dlg)
-    static let topPadding: CGFloat = 22
-    static let horizontalPadding: CGFloat = 18
-    static let messageTop: CGFloat = 6
-    static let buttonSpacing: CGFloat = 10
-    /// На iPad алерт не растягивается на весь экран
-    static let maxWidth: CGFloat = 420
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(DS.Font.buttonSmall)
+                .frame(maxWidth: .infinity, minHeight: DS.Size.menuRow)
+        }
+        .buttonStyle(.outlineClick)
+    }
 }
 
 // MARK: - Previews
@@ -128,6 +183,23 @@ private struct BrutalAlertPreview: View {
 #Preview("Темная") {
     BrutalAlertPreview()
         .preferredColorScheme(.dark)
+}
+
+#Preview("Ошибка сохранения") {
+    ZStack {
+        DS.Color.bg.ignoresSafeArea()
+        DS.Color.scrim.ignoresSafeArea()
+        BrutalNoticeCard(title: AppString.saveFailedTitle, message: AppString.saveFailedMessage) {}
+    }
+}
+
+#Preview("Ошибка сохранения · темная") {
+    ZStack {
+        DS.Color.bg.ignoresSafeArea()
+        DS.Color.scrim.ignoresSafeArea()
+        BrutalNoticeCard(title: AppString.saveFailedTitle, message: AppString.saveFailedMessage) {}
+    }
+    .preferredColorScheme(.dark)
 }
 
 #Preview("Без текста · xxxLarge") {

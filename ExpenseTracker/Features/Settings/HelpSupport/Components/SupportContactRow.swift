@@ -23,14 +23,19 @@ struct SupportContactRow: View {
         Button(action: open) {
             label
         }
-        .buttonStyle(HighlightRowButtonStyle(cornerRadius: AppRadius.medium))
+        .buttonStyle(.outlineClickSegment)
         .contextMenu {
             Button {
                 UIPasteboard.general.string = contact.value
             } label: {
-                Label(AppString.copy, systemImage: "doc.on.doc")
+                Label {
+                    Text(AppString.copy)
+                } icon: {
+                    AppImage.copy
+                }
             }
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(contact.title)
         .accessibilityValue(contact.value)
         .accessibilityAddTraits(.isLink)
@@ -38,45 +43,36 @@ struct SupportContactRow: View {
 }
 
 // MARK: - Subviews
+
 private extension SupportContactRow {
 
     var label: some View {
-        HStack(spacing: AppSpacing.medium) {
-            iconBadge
+        HStack(spacing: DS.Spacing.md) {
+            CategoryTile(icon: contact.icon, color: contact.color, size: .medium)
 
-            VStack(alignment: .leading, spacing: AppSpacing.xxSmall) {
-                AppText(contact.title, style: .bodySmall)
-
-                AppText(contact.value, style: .caption, color: AppColor.textSecondary)
+            VStack(alignment: .leading, spacing: DS.Settings.subtitleSpacing) {
+                Text(contact.title)
+                    .font(DS.Font.bodyBold)
+                    .foregroundStyle(DS.Color.ink)
+                Text(contact.value)
+                    .font(DS.Font.moneySmall)
+                    .foregroundStyle(DS.Color.ink2)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-
-            Spacer(minLength: AppSpacing.small)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             AppImage.arrowUpRight
-                .font(.system(size: AppSize.glyphMedium, weight: .semibold))
-                .foregroundStyle(.tertiary)
+                .dsIcon(DS.Size.iconXS, weight: .semibold)
+                .foregroundStyle(DS.Color.ink)
         }
-        .padding(.vertical, AppSpacing.small)
+        .settingsRowInsets()
         .contentShape(Rectangle())
-    }
-
-    var iconBadge: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                .fill(contact.iconColor.opacity(0.2))
-                .frame(width: AppSize.iconLarge, height: AppSize.iconLarge)
-
-            contact.icon
-                .font(.system(size: AppSize.glyphLarge, weight: .semibold))
-                .foregroundStyle(contact.iconColor)
-        }
-        .accessibilityHidden(true)
     }
 }
 
 // MARK: - Actions
+
 private extension SupportContactRow {
 
     func open() {
@@ -95,17 +91,22 @@ private extension SupportContactRow {
     }
 }
 
-#Preview {
-    AppCardView {
-        VStack(spacing: 0) {
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Светлая") { contactsPreview }
+#Preview("Тёмная") { contactsPreview.preferredColorScheme(.dark) }
+
+@MainActor
+private var contactsPreview: some View {
+    Card(padding: nil) {
+        VStack(spacing: .zero) {
             SupportContactRow(contact: .email)
-
-            Divider()
-                .padding(.leading, AppSize.iconLarge + AppSpacing.medium)
-
+            ListDivider()
             SupportContactRow(contact: .telegram)
         }
     }
-    .padding(AppSpacing.large)
-    .background(AppColor.background)
+    .padding(DS.Spacing.xl)
+    .background(DS.Color.bg)
 }
+#endif

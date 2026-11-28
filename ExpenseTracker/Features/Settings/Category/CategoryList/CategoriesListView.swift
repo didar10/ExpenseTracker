@@ -134,7 +134,7 @@ struct CategoriesListView: View {
             if isEditing {
                 Button { viewModel.prepareDelete(category) } label: {
                     DS.Icon.minus
-                        .font(.system(size: DS.Size.iconXS, weight: .bold))
+                        .dsIcon(DS.Size.iconXS, weight: .bold)
                         .frame(width: DS.CategoryManagement.deleteSize, height: DS.CategoryManagement.deleteSize)
                         .frame(minHeight: DS.Size.control)
                 }
@@ -158,7 +158,7 @@ struct CategoriesListView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if !isEditing {
                         DS.Icon.chevronRight
-                            .font(.system(size: DS.Size.iconXS, weight: .semibold))
+                            .dsIcon(DS.Size.iconXS, weight: .semibold)
                             .accessibilityHidden(true)
                     }
                 }
@@ -175,7 +175,7 @@ struct CategoriesListView: View {
 
             if isEditing {
                 DS.Icon.equal
-                    .font(.system(size: DS.Size.iconM, weight: .semibold))
+                    .dsIcon(DS.Size.iconM, weight: .semibold)
                     .frame(width: DS.Size.control, height: DS.Size.control)
                     .contentShape(Rectangle())
                     .gesture(reorderGesture(for: id, in: rows))

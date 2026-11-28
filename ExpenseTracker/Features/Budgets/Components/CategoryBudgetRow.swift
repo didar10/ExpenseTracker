@@ -36,7 +36,7 @@ struct CategoryBudgetRow: View {
                         .font(DS.Font.moneySmall)
                         .foregroundStyle(DS.Color.ink2)
                         .lineLimit(1)
-                        .minimumScaleFactor(Metrics.amountMinimumScale)
+                        .minimumScaleFactor(DS.BudgetRow.amountMinimumScale)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -48,7 +48,7 @@ struct CategoryBudgetRow: View {
             detail
         }
         .padding(.vertical, DS.Spacing.md)
-        .padding(.horizontal, Metrics.horizontalPadding)
+        .padding(.horizontal, DS.BudgetRow.horizontalPadding)
         .background(DS.Color.surface)
         .onLongPressGesture { isMenuShown = true }
         .sensoryFeedback(.impact(weight: .medium), trigger: isMenuShown) { _, isShown in isShown }
@@ -85,7 +85,7 @@ private extension CategoryBudgetRow {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(Metrics.amountMinimumScale)
+        .minimumScaleFactor(DS.BudgetRow.amountMinimumScale)
     }
 
     var menuItems: [BrutalMenuItem] {
@@ -111,9 +111,9 @@ struct BudgetStatusBadge: View {
             .foregroundStyle(textColor)
             .lineLimit(1)
             .padding(.horizontal, DS.Spacing.sm)
-            .frame(minHeight: Metrics.badgeHeight)
-            .background(fill, in: RoundedRectangle(cornerRadius: Metrics.badgeRadius))
-            .brutalBorder(radius: Metrics.badgeRadius)
+            .frame(minHeight: DS.BudgetRow.badgeHeight)
+            .background(fill, in: RoundedRectangle(cornerRadius: DS.BudgetRow.badgeRadius))
+            .brutalBorder(radius: DS.BudgetRow.badgeRadius)
             .fixedSize()
     }
 
@@ -134,16 +134,6 @@ struct BudgetStatusBadge: View {
     private var textColor: Color {
         status == .exceeded ? DS.Color.onDanger : DS.Color.ink
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Budgets.html` (.li, .st)
-    static let horizontalPadding: CGFloat = 14
-    static let badgeHeight: CGFloat = 24
-    static let badgeRadius: CGFloat = 7
-    static let amountMinimumScale: CGFloat = 0.8
 }
 
 // MARK: - Previews

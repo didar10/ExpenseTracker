@@ -29,10 +29,39 @@ extension View {
             .shadow(color: color, radius: shadow.radius, x: shadow.x, y: shadow.y)
     }
 
+    /// Иконка SF Symbols размера из `DS.Size`: растет вместе с Dynamic Type,
+    /// как текст рядом с ней. `relativeTo` — текстовый стиль, рядом с которым стоит иконка
+    func dsIcon(_ size: CGFloat, weight: Font.Weight = .semibold, relativeTo textStyle: Font.TextStyle = .body) -> some View {
+        modifier(DSIconModifier(size: size, weight: weight, textStyle: textStyle))
+    }
+
     /// Метка раздела: SF Semibold 12, верхний регистр, разрядка 0.06em, цвет ink2.
     /// `font: DS.Font.labelSmall` — мелкая метка 11 pt
     func dsLabel(color: Color = DS.Color.ink2, font: Font = DS.Font.label) -> some View {
         modifier(DSLabelModifier(color: color, font: font))
+    }
+}
+
+// MARK: - Icon
+
+private struct DSIconModifier: ViewModifier {
+
+    // MARK: - Properties
+
+    let weight: Font.Weight
+    @ScaledMetric private var size: CGFloat
+
+    // MARK: - Init
+
+    init(size: CGFloat, weight: Font.Weight, textStyle: Font.TextStyle) {
+        self.weight = weight
+        _size = ScaledMetric(wrappedValue: size, relativeTo: textStyle)
+    }
+
+    // MARK: - Body
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: weight))
     }
 }
 

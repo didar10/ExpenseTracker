@@ -72,7 +72,7 @@ struct CategoryTile: View {
 
     var body: some View {
         icon
-            .font(.system(size: size.iconSize, weight: .semibold))
+            .dsIcon(size.iconSize, weight: .semibold)
             .foregroundStyle(foreground)
             .frame(width: size.side, height: size.side)
             .background(fill, in: RoundedRectangle(cornerRadius: size.radius))

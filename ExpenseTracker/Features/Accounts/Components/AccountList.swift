@@ -17,7 +17,7 @@ struct AccountListItem: Identifiable {
         title = account.name
         balance = MoneyFormat.money(account.currentBalance)
         icon = Image(systemName: account.icon)
-        color = DS.accountColor(named: account.color)
+        color = DS.AccountColor(name: account.color).color
         iconColor = DS.AccountColor(name: account.color).foreground
         isDefault = account.isDefault
     }
@@ -63,7 +63,7 @@ struct AccountList: View {
             Button { onSelect(item.id) } label: {
                 HStack(spacing: DS.Spacing.md) {
                     item.icon
-                        .font(.system(size: DS.Size.iconS, weight: .semibold))
+                        .dsIcon(DS.Size.iconS, weight: .semibold)
                         .foregroundStyle(item.iconColor)
                         .frame(width: DS.AccountList.iconWidth, height: DS.AccountList.iconHeight)
                         .background(item.color, in: RoundedRectangle(cornerRadius: DS.AccountList.iconRadius))
@@ -89,7 +89,7 @@ struct AccountList: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if selected {
                         DS.Icon.checkmark
-                            .font(.system(size: DS.Size.iconM, weight: .bold))
+                            .dsIcon(DS.Size.iconM, weight: .bold)
                             .accessibilityHidden(true)
                     }
                 }
@@ -107,7 +107,7 @@ struct AccountList: View {
 
             if isEditing, let id = item.id {
                 DS.Icon.equal
-                    .font(.system(size: DS.Size.iconM, weight: .semibold))
+                    .dsIcon(DS.Size.iconM, weight: .semibold)
                     .frame(width: DS.Size.control, height: DS.Size.control)
                     .contentShape(Rectangle())
                     .draggable(AccountDrag(id: id))
@@ -141,11 +141,11 @@ struct AccountList: View {
     private func deleteButton(id: PersistentIdentifier, title: String) -> some View {
         Button { onDelete(id) } label: {
             DS.Icon.minus
-                .font(.system(size: DS.Size.iconXS, weight: .bold))
+                .dsIcon(DS.Size.iconXS, weight: .bold)
                 .frame(width: DS.AccountList.deleteSize, height: DS.AccountList.deleteSize)
                 .frame(minHeight: DS.Size.control)
         }
-        .buttonStyle(.outlineClickDelete(diameter: DS.AccountList.deleteSize, fill: DS.Color.overStripeSoft))
+        .buttonStyle(.outlineClickDelete(diameter: DS.AccountList.deleteSize, fill: DS.Color.accountRed))
         .accessibilityLabel(AppString.deleteNamedAccount(title))
     }
 
@@ -156,13 +156,13 @@ struct AccountList: View {
     }
 }
 
+/// Бейдж «ПО УМОЛЧ.»: JetBrains Mono Bold 10 цвета ink — `AccountSelection.html` (.st)
 private struct DefaultAccountBadge: View {
-    @ScaledMetric(relativeTo: .caption2) private var fontSize = DS.AccountList.badgeFont
 
     var body: some View {
         Text(AppString.defaultAccountBadge)
-            .font(.system(size: fontSize))
-            .foregroundStyle(DS.Color.ink2)
+            .font(DS.Font.badgeSmall)
+            .foregroundStyle(DS.Color.ink)
             .padding(.horizontal, DS.Spacing.sm)
             .frame(minHeight: DS.AccountList.badgeHeight)
             .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.AccountList.iconRadius))

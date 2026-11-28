@@ -31,6 +31,7 @@ struct AmountHeaderView: View {
     var keystrokes = AmountKeystrokes()
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isMotionFrozen) private var isMotionFrozen
 
     @ScaledMetric(relativeTo: .largeTitle) private var regularFontSize = DS.Font.Size.amountXL
     @ScaledMetric(relativeTo: .largeTitle) private var compactFontSize = DS.Font.Size.amountL
@@ -49,7 +50,7 @@ struct AmountHeaderView: View {
 
     private var fitScale: CGFloat {
         guard naturalWidth > .zero, availableWidth > .zero else { return 1 }
-        return min(1, max(Metrics.minimumScale, availableWidth / naturalWidth))
+        return min(1, max(DS.AmountHeader.minimumScale, availableWidth / naturalWidth))
     }
 
     // MARK: - Body
@@ -57,7 +58,7 @@ struct AmountHeaderView: View {
     var body: some View {
         VStack(spacing: .zero) {
             expressionLine
-                .frame(minHeight: Metrics.expressionHeight)
+                .frame(minHeight: DS.AmountHeader.expressionHeight)
                 .padding(.top, isCompact ? .zero : DS.Spacing.sm)
                 .accessibilityHidden(expression == nil)
 
@@ -66,7 +67,7 @@ struct AmountHeaderView: View {
             Text(verbatim: "0")
                 .font(isCompact ? DS.Font.amountL : DS.Font.amountXL)
                 .hidden()
-                .frame(maxWidth: .infinity, minHeight: isCompact ? Metrics.compactAmountHeight : Metrics.amountHeight)
+                .frame(maxWidth: .infinity, minHeight: isCompact ? DS.AmountHeader.compactAmountHeight : DS.AmountHeader.amountHeight)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
                 .overlay { amountLine }
                 .accessibilityElement(children: .ignore)
@@ -77,7 +78,7 @@ struct AmountHeaderView: View {
                 .font(DS.Font.label)
                 .foregroundStyle(DS.Color.danger)
                 .lineLimit(1)
-                .frame(minHeight: Metrics.errorHeight)
+                .frame(minHeight: DS.AmountHeader.errorHeight)
                 .accessibilityHidden(errorMessage == nil)
         }
         .frame(maxWidth: .infinity)
@@ -123,12 +124,12 @@ private extension AmountHeaderView {
             .foregroundStyle(isPlaceholder ? DS.Color.ink2 : DS.Color.ink)
 
             cursor
-                .padding(.leading, Metrics.cursorGap)
+                .padding(.leading, DS.AmountHeader.cursorGap)
 
             Text(AppString.currencySymbol)
                 .font(isCompact ? DS.Font.amountLSign : DS.Font.amountXLSign)
                 .foregroundStyle(DS.Color.ink2)
-                .padding(.leading, Metrics.signSpacing)
+                .padding(.leading, DS.AmountHeader.signSpacing)
         }
         .lineLimit(1)
         .fixedSize()
@@ -154,7 +155,7 @@ private extension AmountHeaderView {
     var cursor: some View {
         Rectangle()
             .fill(DS.Color.ink)
-            .frame(width: fontSize * Metrics.cursorWidthRatio, height: fontSize * Metrics.cursorHeightRatio)
+            .frame(width: fontSize * DS.AmountHeader.cursorWidthRatio, height: fontSize * DS.AmountHeader.cursorHeightRatio)
             .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
             .opacity(isCursorVisible ? 1 : .zero)
             .accessibilityHidden(true)
@@ -168,6 +169,7 @@ private extension AmountHeaderView {
     /// Шаг 1 с: полсекунды виден, полсекунды скрыт. Без плавности — как у терминала
     func blinkCursor() async {
         isCursorVisible = true
+        guard !isMotionFrozen else { return }
 
         while !Task.isCancelled {
             try? await Task.sleep(for: DS.Motion.cursorBlink)
@@ -246,23 +248,6 @@ private struct PrintedCharacter: View {
 private struct EraseFrame {
     var offset: CGFloat = .zero
     var reducedOpacity: Double = 1
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AddTransaction.html` (.expr, .amt, .err)
-    static let expressionHeight: CGFloat = 22
-    static let amountHeight: CGFloat = 56
-    static let compactAmountHeight: CGFloat = 48
-    static let errorHeight: CGFloat = 16
-    static let minimumScale: CGFloat = 0.6
-    /// ₸ после суммы — `.amt span` (margin-left 8)
-    static let signSpacing: CGFloat = 8
-    static let cursorGap: CGFloat = 4
-    /// Курсор в долях кегля: по ширине — узкая цифра, по высоте — высота цифр Unbounded
-    static let cursorWidthRatio: CGFloat = 0.4
-    static let cursorHeightRatio: CGFloat = 0.72
 }
 
 // MARK: - Previews

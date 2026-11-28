@@ -109,7 +109,7 @@ private extension SegmentedSwitch {
             HStack(spacing: Constants.iconSpacing) {
                 if let icon = option.icon {
                     icon
-                        .font(.system(size: DS.Size.iconXS, weight: .bold))
+                        .dsIcon(DS.Size.iconXS, weight: .bold)
                         .accessibilityHidden(true)
                 }
 

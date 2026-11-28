@@ -108,7 +108,7 @@ private extension CalculatorKeypad {
         case .operator(let op): Text(op.symbol)
         case .backspace:
             DS.Icon.backspace
-                .font(.system(size: DS.Size.iconXL, weight: .semibold))
+                .dsIcon(DS.Size.iconXL, weight: .semibold)
         }
     }
 }

@@ -85,3 +85,29 @@ struct RootTabView: View {
         }
     }
 }
+
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Данные · светлая") {
+    RootTabView()
+        .fixture(FixtureEnvironment(.sample))
+}
+
+#Preview("Данные · темная") {
+    RootTabView()
+        .fixture(FixtureEnvironment(.sample))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Пусто · светлая") {
+    RootTabView()
+        .fixture(FixtureEnvironment(.empty))
+}
+
+#Preview("Пусто · темная") {
+    RootTabView()
+        .fixture(FixtureEnvironment(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif

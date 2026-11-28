@@ -29,7 +29,7 @@ struct UndoToast: View {
             Button(action: onUndo) {
                 HStack(spacing: DS.Spacing.xs) {
                     AppImage.undo
-                        .font(.system(size: DS.Size.iconS, weight: .bold))
+                        .dsIcon(DS.Size.iconS, weight: .bold)
                         .accessibilityHidden(true)
 
                     Text(AppString.undo)

@@ -57,4 +57,27 @@ struct DSPreviewCase<Content: View>: View {
     }
 }
 
+// MARK: - Overlays
+
+extension View {
+
+    /// Состояние «ошибка сохранения» для превью и снапшотов: то же, что показывает
+    /// `saveErrorAlert`, но без `fullScreenCover` — его не видно в снимке иерархии
+    func saveErrorPreview() -> some View {
+        dsOverlayPreview {
+            BrutalNoticeCard(title: AppString.saveFailedTitle, message: AppString.saveFailedMessage) {}
+        }
+    }
+
+    /// Алерт или меню поверх экрана для превью и снапшотов: затемнение и карточка по центру
+    func dsOverlayPreview<Overlay: View>(@ViewBuilder _ overlay: () -> Overlay) -> some View {
+        self.overlay {
+            ZStack {
+                DS.Color.scrim.ignoresSafeArea()
+                overlay()
+            }
+        }
+    }
+}
+
 #endif

@@ -33,9 +33,9 @@ struct DashboardBalanceView: View {
                 .font(DS.Font.amountL)
                 .foregroundStyle(DS.Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.minimumScale)
+                .minimumScaleFactor(DS.Balance.minimumScale)
                 .contentTransition(.numericText())
-                .padding(.top, Metrics.balanceTop)
+                .padding(.top, DS.Balance.balanceTop)
 
             if showsFlows {
                 flows
@@ -86,7 +86,7 @@ private struct FlowCard: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: Metrics.flowSpacing) {
+            HStack(spacing: DS.Balance.flowSpacing) {
                 CategoryTile(icon: icon, color: color, size: .small)
 
                 VStack(alignment: .leading, spacing: .zero) {
@@ -97,10 +97,10 @@ private struct FlowCard: View {
                         .font(DS.Font.money)
                         .foregroundStyle(isIncome ? DS.Color.income : DS.Color.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(Metrics.minimumScale)
+                        .minimumScaleFactor(DS.Balance.minimumScale)
                 }
             }
-            .padding(.vertical, Metrics.flowVertical)
+            .padding(.vertical, DS.Balance.flowVertical)
             .padding(.horizontal, DS.Spacing.md)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -110,16 +110,6 @@ private struct FlowCard: View {
         .accessibilityHint(AppString.openStatisticsHint)
         .accessibilityAddTraits(.isButton)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Main.html` (баланс, .box доходов и расходов)
-    static let balanceTop: CGFloat = 2
-    static let flowSpacing: CGFloat = 10
-    static let flowVertical: CGFloat = 10
-    static let minimumScale: CGFloat = 0.5
 }
 
 // MARK: - Previews

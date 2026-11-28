@@ -204,11 +204,11 @@ struct BrutalMenuList: View {
 
                 if item.isSelected {
                     DS.Icon.checkmark
-                        .font(.system(size: DS.Size.iconM, weight: .bold))
+                        .dsIcon(DS.Size.iconM, weight: .bold)
                         .accessibilityHidden(true)
                 } else if let icon = item.icon {
                     icon
-                        .font(.system(size: DS.Size.iconM, weight: .medium))
+                        .dsIcon(DS.Size.iconM, weight: .medium)
                         .accessibilityHidden(true)
                 }
             }

@@ -7,7 +7,6 @@
 
 import Foundation
 import SwiftData
-import SwiftUI
 
 @Model
 final class Account {
@@ -78,10 +77,5 @@ final class Account {
         return transactions
             .filter { !$0.isDeleted && $0.kind == .expense }
             .reduce(0) { $0 + $1.amount }
-    }
-    
-    /// Преобразование строки цвета в SwiftUI Color
-    var swiftUIColor: Color {
-        Color(named: color)
     }
 }

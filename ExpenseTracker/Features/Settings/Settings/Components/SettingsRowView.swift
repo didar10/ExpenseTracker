@@ -34,7 +34,7 @@ struct SettingsRowView: View {
                 }
                 if !isDestructive {
                     DS.Icon.chevronRight
-                        .font(.system(size: DS.Size.iconXS, weight: .semibold))
+                        .dsIcon(DS.Size.iconXS, weight: .semibold)
                         .foregroundStyle(DS.Color.ink)
                         .accessibilityHidden(true)
                 }
@@ -56,7 +56,7 @@ struct SettingsIconBadge: View {
         let size = CategoryTile.Size.medium
         let color = isDestructive ? DS.Color.dangerFill : foreground
         icon
-            .font(.system(size: size.iconSize, weight: .semibold))
+            .dsIcon(size.iconSize, weight: .semibold)
             .foregroundStyle(color)
             .frame(width: size.side, height: size.side)
             .background(fill, in: RoundedRectangle(cornerRadius: size.radius))
@@ -74,6 +74,7 @@ extension View {
     }
 }
 
+#if DEBUG
 #Preview("Строки · светлая") { settingsRowsPreview }
 #Preview("Строки · тёмная") { settingsRowsPreview.preferredColorScheme(.dark) }
 
@@ -89,3 +90,4 @@ private var settingsRowsPreview: some View {
     .padding(DS.Spacing.xl)
     .background(DS.Color.bg)
 }
+#endif

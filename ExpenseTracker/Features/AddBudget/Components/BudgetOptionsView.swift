@@ -47,7 +47,7 @@ private extension BudgetOptionsView {
         BrutalToggle(title, isOn: isOn)
             .padding(.vertical, DS.Spacing.xs)
             .padding(.horizontal, DS.Spacing.md)
-            .frame(minHeight: Metrics.rowHeight)
+            .frame(minHeight: DS.BudgetOptions.rowHeight)
     }
 }
 
@@ -63,8 +63,8 @@ private struct ChipToggleStyle: ToggleStyle {
             configuration.label
                 .font(DS.Font.captionBold)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.chipMinimumScale)
-                .padding(.horizontal, Metrics.chipPadding)
+                .minimumScaleFactor(DS.BudgetOptions.chipMinimumScale)
+                .padding(.horizontal, DS.BudgetOptions.chipPadding)
                 .frame(maxWidth: .infinity, minHeight: DS.Size.control)
         }
         .buttonStyle(OutlineClickStyle(
@@ -76,15 +76,6 @@ private struct ChipToggleStyle: ToggleStyle {
         .accessibilityAddTraits(.isToggle)
         .accessibilityValue(configuration.isOn ? AppString.toggleOn : AppString.toggleOff)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AddBudget.html` (.li: min-height 46, padding 4 12)
-    static let rowHeight: CGFloat = 46
-    static let chipPadding: CGFloat = 10
-    static let chipMinimumScale: CGFloat = 0.75
 }
 
 // MARK: - Previews

@@ -127,13 +127,16 @@ final class AddTransactionViewModel: ObservableObject {
     ///   - transaction: операция для редактирования
     ///   - template: «Дублировать» — новая операция с суммой, категорией, счетом и заметкой
     ///     шаблона и сегодняшней датой. Игнорируется при редактировании
+    ///   - now: дата и время новой операции
     init(
         transaction: Transaction? = nil,
         template: Transaction? = nil,
-        accountSelection: AccountSelectionStore
+        accountSelection: AccountSelectionStore,
+        now: Date = .now
     ) {
         self.editingTransaction = transaction
         self.accountSelection = accountSelection
+        self.date = now
 
         defer { initialSnapshot = currentSnapshot }
 
@@ -335,7 +338,6 @@ final class AddTransactionViewModel: ObservableObject {
         kind = template.kind
         selectedCategory = template.category
         note = template.note ?? ""
-        date = .now
 
         let source = template.kind == .transfer ? template.fromAccount : template.account
         if let source, source.isAvailable {

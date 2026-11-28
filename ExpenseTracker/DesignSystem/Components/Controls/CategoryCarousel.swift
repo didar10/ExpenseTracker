@@ -213,7 +213,7 @@ private extension CategoryCarousel {
             tap(slot)
         } label: {
             icon(for: slot)
-                .font(.system(size: metrics.iconSize, weight: .semibold))
+                .dsIcon(metrics.iconSize, weight: .semibold)
                 .foregroundStyle(iconColor)
                 .frame(width: metrics.tile, height: metrics.tile)
                 .background(fill(for: slot), in: shape)

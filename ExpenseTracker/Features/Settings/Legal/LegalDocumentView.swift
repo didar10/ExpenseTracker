@@ -14,60 +14,48 @@ struct LegalDocumentView: View {
 
     let document: LegalDocument
 
-    @Environment(\.dismiss) private var dismiss
-
     // MARK: - Body
 
     var body: some View {
-        ZStack {
-            AppColor.background
-                .ignoresSafeArea()
+        BrutalSheetLayout(title: document.shortTitle) {
+            ScrollView {
+                VStack(spacing: DS.Spacing.md) {
+                    LegalIntroCardView(document: document)
 
-            VStack(spacing: 0) {
-                SheetHeaderView(title: document.shortTitle) {
-                    dismiss()
-                }
-
-                ScrollView {
-                    VStack(spacing: AppSpacing.large) {
-                        introCard
-
-                        ForEach(Array(document.sections.enumerated()), id: \.element.id) { index, section in
-                            LegalSectionCardView(
-                                number: index + 1,
-                                accentColor: document.accentColor,
-                                title: section.title,
-                                content: section.content
-                            )
-                        }
+                    ForEach(Array(document.sections.enumerated()), id: \.element.id) { index, section in
+                        LegalSectionCardView(
+                            number: index + 1,
+                            color: document.color,
+                            title: section.title,
+                            content: section.content
+                        )
                     }
-                    .padding(AppSpacing.large)
-                    .padding(.bottom, AppSpacing.xxxLarge)
                 }
+                .padding(.bottom, DS.Spacing.xxl)
             }
+            .scrollIndicators(.hidden)
         }
     }
 }
 
-// MARK: - Subviews
+// MARK: - Previews
 
-private extension LegalDocumentView {
-
-    var introCard: some View {
-        LegalIntroCardView(
-            icon: document.icon,
-            accentColor: document.accentColor,
-            title: document.title,
-            subtitle: document.updatedAt,
-            description: document.intro
-        )
-    }
-}
-
-#Preview("Политика") {
+#if DEBUG
+#Preview("Политика · светлая") {
     LegalDocumentView(document: .privacyPolicy)
 }
 
-#Preview("Условия") {
+#Preview("Политика · тёмная") {
+    LegalDocumentView(document: .privacyPolicy)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Условия · светлая") {
     LegalDocumentView(document: .termsOfService)
 }
+
+#Preview("Условия · тёмная") {
+    LegalDocumentView(document: .termsOfService)
+        .preferredColorScheme(.dark)
+}
+#endif

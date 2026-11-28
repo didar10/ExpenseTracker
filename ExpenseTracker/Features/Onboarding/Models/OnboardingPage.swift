@@ -51,12 +51,12 @@ enum OnboardingPage: Int, CaseIterable, Identifiable {
 
     /// Цвет страницы совпадает с цветом того же смысла в приложении:
     /// расходы — оранжевый, статистика — фиолетовый, бюджеты — зеленый
-    var accentColor: Color {
+    var color: DS.CategoryColor {
         switch self {
-        case .welcome: AppColor.accent
-        case .transactions: AppColor.warning
-        case .statistics: AppColor.decorativePurple
-        case .budgets: AppColor.income
+        case .welcome: .yellow
+        case .transactions: .orange
+        case .statistics: .purple
+        case .budgets: .green
         }
     }
 }

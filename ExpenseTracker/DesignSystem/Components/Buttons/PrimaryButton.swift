@@ -38,7 +38,7 @@ struct PrimaryButton: View {
         Button(action: action) {
             HStack(spacing: DS.Spacing.sm) {
                 icon?
-                    .font(.system(size: DS.Size.iconL, weight: .bold))
+                    .dsIcon(DS.Size.iconL, weight: .bold)
                     .accessibilityHidden(true)
 
                 Text(title)

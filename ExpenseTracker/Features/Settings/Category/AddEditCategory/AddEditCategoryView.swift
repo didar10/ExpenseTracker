@@ -73,7 +73,7 @@ struct AddEditCategoryView: View {
                     deletion.prepareDelete(category)
                 } label: {
                     DS.Icon.trash
-                        .font(.system(size: DS.Size.iconM, weight: .semibold))
+                        .dsIcon(DS.Size.iconM, weight: .semibold)
                         .frame(width: DS.Size.control, height: DS.Size.control)
                 }
                 .buttonStyle(.pressIntoShadow(.danger))
@@ -127,12 +127,11 @@ struct AddEditCategoryView: View {
 
     private func previewTile(color: DS.AccountColor) -> some View {
         Image(systemName: viewModel.formData.icon)
-            .font(.system(size: DS.Size.iconAdd, weight: .semibold))
+            .dsIcon(DS.Size.iconAdd, weight: .semibold)
             .foregroundStyle(color.foreground)
             .frame(width: DS.CategoryForm.previewSide, height: DS.CategoryForm.previewSide)
-            .background(color.color, in: RoundedRectangle(cornerRadius: DS.Radius.tabBar))
-            .brutalBorder(radius: DS.Radius.tabBar)
-            .hardShadow(.hardSmall)
+            .background(color.color, in: RoundedRectangle(cornerRadius: DS.Radius.tile))
+            .brutalBorder(radius: DS.Radius.tile)
             .accessibilityHidden(true)
     }
 

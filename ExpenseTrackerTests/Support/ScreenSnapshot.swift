@@ -6,6 +6,7 @@
 //
 
 import SnapshotTesting
+@testable import ExpenseTracker
 import SwiftUI
 import UIKit
 
@@ -83,7 +84,9 @@ func assertScreenSnapshots<Content: View>(
             let suffix = "\(device.rawValue)-\(theme.rawValue)"
 
             assertSnapshot(
-                of: view.environment(\.colorScheme, theme.colorScheme),
+                of: view
+                    .environment(\.colorScheme, theme.colorScheme)
+                    .environment(\.isMotionFrozen, true),
                 as: .image(
                     // Мелкие различия сглаживания между запусками не считаются регрессией
                     perceptualPrecision: SnapshotPrecision.perceptual,
@@ -100,6 +103,20 @@ func assertScreenSnapshots<Content: View>(
                 column: column
             )
         }
+    }
+}
+
+/// Фикстура для снимка. Контейнер SwiftData живет до конца прогона: отложенный `.task`
+/// уже снятой View обращается к моделям, и освобожденный контейнер роняет процесс тестов
+@MainActor
+enum SnapshotEnvironment {
+
+    private static var retained: [FixtureEnvironment] = []
+
+    static func make(_ fixture: Fixture, now: Date = .now) -> FixtureEnvironment {
+        let environment = FixtureEnvironment(fixture, now: now)
+        retained.append(environment)
+        return environment
     }
 }
 

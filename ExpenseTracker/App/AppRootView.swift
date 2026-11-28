@@ -24,19 +24,19 @@ struct AppRootView: View {
     private var appTransition: AnyTransition {
         reduceMotion
             ? .opacity
-            : .opacity.combined(with: .scale(scale: Constants.appEnterScale))
+            : .opacity.combined(with: .scale(scale: DS.Motion.AppEntry.appEnterScale))
     }
 
     private var onboardingTransition: AnyTransition {
         reduceMotion
             ? .opacity
-            : .opacity.combined(with: .scale(scale: Constants.onboardingExitScale))
+            : .opacity.combined(with: .scale(scale: DS.Motion.AppEntry.onboardingExitScale))
     }
 
     private var transitionAnimation: Animation {
         reduceMotion
-            ? .easeOut(duration: Constants.reducedDuration)
-            : .spring(response: Constants.response, dampingFraction: Constants.dampingFraction)
+            ? .easeOut(duration: DS.Motion.AppEntry.reducedDuration)
+            : .spring(response: DS.Motion.AppEntry.response, dampingFraction: DS.Motion.AppEntry.dampingFraction)
     }
 
     // MARK: - Body
@@ -58,15 +58,17 @@ struct AppRootView: View {
     }
 }
 
-// MARK: - Constants
+// MARK: - Previews
 
-private extension AppRootView {
-
-    enum Constants {
-        static let appEnterScale: CGFloat = 0.96
-        static let onboardingExitScale: CGFloat = 1.04
-        static let response: Double = 0.45
-        static let dampingFraction: Double = 1
-        static let reducedDuration: Double = 0.2
-    }
+#if DEBUG
+#Preview("Онбординг · светлая") {
+    AppRootView()
+        .fixture(FixtureEnvironment(.empty))
 }
+
+#Preview("Онбординг · темная") {
+    AppRootView()
+        .fixture(FixtureEnvironment(.empty))
+        .preferredColorScheme(.dark)
+}
+#endif

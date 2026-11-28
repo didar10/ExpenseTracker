@@ -14,7 +14,8 @@ struct SupportContact: Identifiable {
 
     let id = UUID()
     let icon: Image
-    let iconColor: Color
+    /// Заливка плитки иконки
+    let color: DS.CategoryColor
     let title: String
     /// Человекочитаемый адрес: его же копирует контекстное меню
     let value: String
@@ -26,7 +27,7 @@ struct SupportContact: Identifiable {
 
     static let email = SupportContact(
         icon: AppImage.envelope,
-        iconColor: AppColor.accent,
+        color: .yellow,
         title: AppString.writeToUs,
         value: AppString.supportEmail,
         url: URL(string: "mailto:\(AppString.supportEmail)")
@@ -34,7 +35,7 @@ struct SupportContact: Identifiable {
 
     static let website = SupportContact(
         icon: AppImage.globe,
-        iconColor: AppColor.income,
+        color: .green,
         title: AppString.website,
         value: AppString.supportWebsite,
         url: URL(string: "https://\(AppString.supportWebsite)")
@@ -42,7 +43,7 @@ struct SupportContact: Identifiable {
 
     static let telegram = SupportContact(
         icon: AppImage.message,
-        iconColor: AppColor.decorativePurple,
+        color: .purple,
         title: AppString.telegram,
         value: AppString.supportTelegram,
         url: URL(string: "https://t.me/\(AppString.supportTelegram.replacingOccurrences(of: "@", with: ""))")

@@ -14,8 +14,8 @@ struct MetaPill: View {
     // MARK: - Types
 
     enum Leading {
-        /// Плашка счета 24×24: иконка белым на цвете счета
-        case badge(Image, Color)
+        /// Плашка счета 24×24: иконка цвета `foreground` на цвете счета
+        case badge(Image, DS.AccountColor)
         /// Иконка цвета ink без плашки
         case icon(Image)
     }
@@ -70,15 +70,15 @@ extension MetaPill {
         switch leading {
         case .badge(let image, let color):
             image
-                .font(.system(size: DS.Size.iconXS, weight: .semibold))
-                .foregroundStyle(DS.Color.onColorFill)
+                .dsIcon(DS.Size.iconXS, weight: .semibold)
+                .foregroundStyle(color.foreground)
                 .frame(width: Metrics.badge, height: Metrics.badge)
-                .background(color, in: RoundedRectangle(cornerRadius: Metrics.badgeRadius))
+                .background(color.color, in: RoundedRectangle(cornerRadius: Metrics.badgeRadius))
                 .brutalBorder(radius: Metrics.badgeRadius)
 
         case .icon(let image):
             image
-                .font(.system(size: DS.Size.iconS, weight: .semibold))
+                .dsIcon(DS.Size.iconS, weight: .semibold)
         }
     }
 
@@ -111,7 +111,7 @@ private struct MetaPillGallery: View {
             DSPreviewCase("Счет и дата") {
                 HStack(spacing: DS.Spacing.sm) {
                     MetaPill(
-                        leading: .badge(Image(systemName: "creditcard"), DS.CategoryColor.green.color),
+                        leading: .badge(Image(systemName: "creditcard"), .green),
                         title: "Freedom",
                         value: "49 300 ₸",
                         accessibilityHint: ""
@@ -126,7 +126,7 @@ private struct MetaPillGallery: View {
             }
             DSPreviewCase("Длинное название") {
                 MetaPill(
-                    leading: .badge(Image(systemName: "banknote"), DS.CategoryColor.orange.color),
+                    leading: .badge(Image(systemName: "banknote"), .orange),
                     title: "Депозит на машину",
                     value: "12 450 000 ₸",
                     accessibilityHint: ""

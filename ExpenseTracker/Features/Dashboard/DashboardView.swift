@@ -64,7 +64,7 @@ struct DashboardView: View {
                 topBar(totalBalance: snapshot.totalBalance)
 
                 balance(snapshot)
-                    .padding(.top, Metrics.balanceTop)
+                    .padding(.top, DS.Dashboard.balanceTop)
                     .onGeometryChange(for: Bool.self) { proxy in
                         proxy.frame(in: .scrollView).maxY < .zero
                     } action: { isHidden in
@@ -73,7 +73,7 @@ struct DashboardView: View {
 
                 if viewModel.showsDailyAllowance {
                     DailyAllowanceCard(allowance: snapshot.dailyAllowance, action: viewModel.showMonthlyLimit)
-                        .padding(.top, snapshot.dailyAllowance == nil ? Metrics.promptTop : DS.Spacing.lg)
+                        .padding(.top, snapshot.dailyAllowance == nil ? DS.Dashboard.promptTop : DS.Spacing.lg)
                         .transition(.opacity)
                 }
 
@@ -95,6 +95,9 @@ struct DashboardView: View {
         .overlay(alignment: .bottom) { undoToast }
         .onAppear {
             viewModel.syncSelectedAccount(with: accounts)
+        }
+        .onChange(of: reduceMotion, initial: true) { _, isReduced in
+            viewModel.reduceMotion = isReduced
         }
         .onChange(of: accounts) { _, newAccounts in
             viewModel.syncSelectedAccount(with: newAccounts)
@@ -179,7 +182,7 @@ private extension DashboardView {
                 hint: transactions.isEmpty ? AppString.noTransactionsHint : viewModel.emptyStateHint,
                 onShowAllTime: canShowAllTime ? { viewModel.resetPeriod() } : nil
             )
-            .padding(.top, Metrics.emptyTop)
+            .padding(.top, DS.Dashboard.emptyTop)
         } else {
             LazyVStack(spacing: .zero) {
                 ForEach(sections) { section in
@@ -236,15 +239,6 @@ private extension DashboardView {
     }
 }
 
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Main.html` и `MainEmpty.html`
-    static let balanceTop: CGFloat = 22
-    static let promptTop: CGFloat = 18
-    static let emptyTop: CGFloat = 56
-}
-
 // MARK: - Previews
 
 #if DEBUG
@@ -299,6 +293,17 @@ private struct DashboardPreview: View {
 
 #Preview("Пусто · темная") {
     DashboardPreview(fixture: .empty)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Ошибка удаления · светлая") {
+    DashboardPreview(fixture: .sample)
+        .saveErrorPreview()
+}
+
+#Preview("Ошибка удаления · темная") {
+    DashboardPreview(fixture: .sample)
+        .saveErrorPreview()
         .preferredColorScheme(.dark)
 }
 #endif

@@ -71,7 +71,7 @@ private extension FloatingTabBar {
             }
         } label: {
             tab.icon
-                .font(.system(size: DS.Size.iconTab, weight: .medium))
+                .dsIcon(DS.Size.iconTab, weight: .medium)
                 .frame(width: DS.Size.tabItem, height: DS.Size.tabItem)
                 .background {
                     if isSelected {
@@ -95,7 +95,7 @@ private extension FloatingTabBar {
     var addButton: some View {
         Button(action: onAdd) {
             DS.Icon.plus
-                .font(.system(size: DS.Size.iconAdd, weight: .semibold))
+                .dsIcon(DS.Size.iconAdd, weight: .semibold)
                 .frame(width: DS.Size.tabBar, height: DS.Size.tabBar)
         }
         .buttonStyle(PressIntoShadowStyle(variant: .primary, radius: DS.Radius.tabBar))

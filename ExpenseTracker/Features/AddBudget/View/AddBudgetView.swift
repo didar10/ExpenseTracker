@@ -55,7 +55,7 @@ struct AddBudgetView: View {
         }
         .padding(.top, SheetGrabber.topPadding)
         .background(DS.Color.bg)
-        .onGeometryChange(for: Bool.self) { $0.size.height < Metrics.compactHeight } action: { isCompact = $0 }
+        .onGeometryChange(for: Bool.self) { $0.size.height < DS.AddBudget.compactHeight } action: { isCompact = $0 }
         .sensoryFeedback(.selection, trigger: viewModel.selectedCategoryID)
         .brutalSheet(item: $categorySheet, title: { _ in AppString.categories }, detents: [.large]) { mode in
             CategoryListSheetContent(
@@ -94,7 +94,7 @@ private extension AddBudgetView {
     var form: some View {
         VStack(spacing: .zero) {
             amount
-                .padding(.top, isCompact ? DS.Spacing.sm : Metrics.amountTop)
+                .padding(.top, isCompact ? DS.Spacing.sm : DS.AddBudget.amountTop)
 
             PresetChips(
                 chips: viewModel.presets,
@@ -114,7 +114,7 @@ private extension AddBudgetView {
                 warnsNearLimit: $viewModel.warnsNearLimit,
                 isCompact: isCompact
             )
-            .padding(.top, Metrics.optionsTop)
+            .padding(.top, DS.AddBudget.optionsTop)
 
             Spacer(minLength: DS.Spacing.sm)
 
@@ -122,7 +122,7 @@ private extension AddBudgetView {
 
             limitHint
                 .padding(.top, DS.Spacing.sm)
-                .padding(.bottom, Metrics.hintBottom)
+                .padding(.bottom, DS.AddBudget.hintBottom)
 
             PrimaryButton(
                 title: viewModel.saveButtonTitle,
@@ -140,7 +140,7 @@ private extension AddBudgetView {
                 .font(DS.Font.amountInput)
                 .foregroundStyle(viewModel.isAmountEmpty ? DS.Color.ink2 : DS.Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.amountMinimumScale)
+                .minimumScaleFactor(DS.AddBudget.amountMinimumScale)
                 .contentTransition(.numericText())
                 .animation(reduceMotion ? nil : DS.Motion.press, value: viewModel.input)
 
@@ -208,18 +208,6 @@ private extension AddBudgetView {
     }
 }
 
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AddBudget.html`
-    static let amountTop: CGFloat = 10
-    static let optionsTop: CGFloat = 10
-    static let hintBottom: CGFloat = 6
-    static let amountMinimumScale: CGFloat = 0.5
-    /// Ниже этой высоты листа (iPhone SE, mini) — компактная раскладка: полной нужно ≈735 pt
-    static let compactHeight: CGFloat = 730
-}
-
 // MARK: - Previews
 
 #if DEBUG
@@ -229,6 +217,8 @@ private struct AddBudgetPreview: View {
     var selectsCategory = false
     /// false — без листа, в рамке размера листа iPhone SE
     var presentsAsSheet = true
+    /// Алерт «Не удалось сохранить» поверх листа
+    var showsSaveError = false
 
     var body: some View {
         let environment = FixtureEnvironment(.sample)
@@ -248,7 +238,11 @@ private struct AddBudgetPreview: View {
             if presentsAsSheet {
                 Color.clear
                     .brutalCustomSheet(isPresented: .constant(true)) {
-                        AddBudgetView(viewModel: viewModel)
+                        if showsSaveError {
+                            AddBudgetView(viewModel: viewModel).saveErrorPreview()
+                        } else {
+                            AddBudgetView(viewModel: viewModel)
+                        }
                     }
             } else {
                 AddBudgetView(viewModel: viewModel)
@@ -279,6 +273,20 @@ private struct AddBudgetPreview: View {
 
 #Preview("Без лимита · светлая") {
     AddBudgetPreview(hasLimit: false, selectsCategory: true)
+}
+
+#Preview("Без лимита · темная") {
+    AddBudgetPreview(hasLimit: false, selectsCategory: true)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Ошибка сохранения · светлая") {
+    AddBudgetPreview(selectsCategory: true, showsSaveError: true)
+}
+
+#Preview("Ошибка сохранения · темная") {
+    AddBudgetPreview(selectsCategory: true, showsSaveError: true)
+        .preferredColorScheme(.dark)
 }
 
 /// Лист во всю высоту на iPhone SE: 667 − статус-бар 20 − зазор листа 10

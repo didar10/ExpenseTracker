@@ -19,8 +19,6 @@ struct ExpenseTrackerApp: App {
     // MARK: - Init
 
     init() {
-        NavigationBarAppearance.setup()
-
         do {
             modelContainer = try AppModelContainer.make()
         } catch {

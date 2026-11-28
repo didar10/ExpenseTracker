@@ -7,38 +7,41 @@
 
 import SwiftUI
 
+/// Справка: способы связи, частые вопросы и кнопка письма в поддержку
 struct HelpSupportView: View {
 
     // MARK: - Properties
 
-    @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var expandedFAQ: UUID?
+
+    // MARK: - Init
+
+    /// `expandedFAQ` — для превью и снапшотов раскрытого ответа
+    init(expandedFAQ: UUID? = nil) {
+        _expandedFAQ = State(initialValue: expandedFAQ)
+    }
 
     // MARK: - Body
 
     var body: some View {
-        ZStack {
-            AppColor.background
-                .ignoresSafeArea()
+        BrutalSheetLayout(title: AppString.helpShort) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: DS.Spacing.xlPlus) {
+                    Text(AppString.helpSupportIntro)
+                        .font(DS.Font.bodySmall)
+                        .foregroundStyle(DS.Color.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
 
-            VStack(spacing: 0) {
-                SheetHeaderView(title: AppString.helpShort) {
-                    dismiss()
+                    contactsSection
+                    faqSection
+                    contactCard
                 }
-
-                ScrollView {
-                    VStack(spacing: AppSpacing.xLarge) {
-                        introCard
-                        contactsSection
-                        faqSection
-                        contactCard
-                    }
-                    .padding(AppSpacing.large)
-                    .padding(.bottom, AppSpacing.xxxLarge)
-                }
+                .padding(.bottom, DS.Spacing.xxl)
             }
+            .scrollIndicators(.hidden)
         }
     }
 }
@@ -47,43 +50,15 @@ struct HelpSupportView: View {
 
 private extension HelpSupportView {
 
-    var introCard: some View {
-        AppCardView {
-            VStack(spacing: AppSpacing.large) {
-                AppImage.helpCircle
-                    .font(.system(size: AppSize.glyphEmptyState))
-                    .foregroundStyle(AppColor.accent)
-                    .symbolRenderingMode(.hierarchical)
-
-                VStack(spacing: AppSpacing.small) {
-                    AppText(AppString.helpAndSupport, style: .section)
-
-                    AppText(
-                        AppString.helpSupportIntro,
-                        style: .bodySmaller,
-                        color: AppColor.textSecondary,
-                        alignment: .center
-                    )
-                }
-            }
-            .padding(.vertical, AppSpacing.medium)
-            .frame(maxWidth: .infinity)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     var contactsSection: some View {
-        VStack(spacing: AppSpacing.medium) {
-            sectionHeader(AppString.quickActions)
-
-            AppCardView {
-                VStack(spacing: 0) {
-                    ForEach(Array(SupportContact.all.enumerated()), id: \.element.id) { index, contact in
+        section(AppString.quickActions) {
+            Card(padding: nil) {
+                VStack(spacing: .zero) {
+                    ForEach(SupportContact.all) { contact in
                         SupportContactRow(contact: contact)
 
-                        if index < SupportContact.all.count - 1 {
-                            Divider()
-                                .padding(.leading, AppSize.iconLarge + AppSpacing.medium)
+                        if contact.id != SupportContact.all.last?.id {
+                            ListDivider()
                         }
                     }
                 }
@@ -92,10 +67,8 @@ private extension HelpSupportView {
     }
 
     var faqSection: some View {
-        VStack(spacing: AppSpacing.medium) {
-            sectionHeader(AppString.faq)
-
-            VStack(spacing: AppSpacing.medium) {
+        section(AppString.faq) {
+            VStack(spacing: DS.Spacing.smPlus) {
                 ForEach(FAQItem.all) { item in
                     FAQItemView(item: item, isExpanded: expandedFAQ == item.id) {
                         toggle(item)
@@ -106,43 +79,43 @@ private extension HelpSupportView {
     }
 
     var contactCard: some View {
-        AppCardView {
-            VStack(spacing: AppSpacing.large) {
-                AppText(AppString.noAnswerFound, style: .section)
-
-                AppText(
-                    AppString.supportAvailable,
-                    style: .bodySmaller,
-                    color: AppColor.textSecondary,
-                    alignment: .center
-                )
+        Card(style: .dashed) {
+            VStack(spacing: DS.Spacing.md) {
+                VStack(spacing: DS.Spacing.xsPlus) {
+                    Text(AppString.noAnswerFound)
+                        .font(DS.Font.dialogTitle)
+                        .foregroundStyle(DS.Color.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(AppString.supportAvailable)
+                        .font(DS.Font.bodySmall)
+                        .foregroundStyle(DS.Color.ink2)
+                }
+                .multilineTextAlignment(.center)
 
                 Button(action: writeToSupport) {
-                    HStack(spacing: AppSpacing.small) {
+                    HStack(spacing: DS.Spacing.sm) {
                         AppImage.envelope
-                            .font(.system(size: AppSize.glyphMedium, weight: .semibold))
-
-                        AppText(AppString.contactSupport, style: .bodySmall, color: AppColor.background)
+                            .dsIcon(DS.Size.iconM, weight: .semibold)
+                            .accessibilityHidden(true)
+                        Text(AppString.contactSupport)
+                            .font(DS.Font.button)
                     }
-                    .foregroundStyle(AppColor.background)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, AppSpacing.large)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(AppColor.textPrimary)
-                    )
+                    .frame(maxWidth: .infinity, minHeight: DS.Size.menuRow)
                 }
-                .buttonStyle(PressableScaleButtonStyle())
+                .buttonStyle(.outlineClick)
             }
-            .padding(.vertical, AppSpacing.small)
             .frame(maxWidth: .infinity)
         }
     }
 
-    func sectionHeader(_ title: String) -> some View {
-        AppText(title, style: .sectionHeader, color: AppColor.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, AppSpacing.xSmall)
+    func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+            Text(title)
+                .dsLabel()
+                .padding(.horizontal, DS.Spacing.xxs)
+                .accessibilityAddTraits(.isHeader)
+            content()
+        }
     }
 }
 
@@ -153,7 +126,7 @@ private extension HelpSupportView {
     func toggle(_ item: FAQItem) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
 
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+        withAnimation(reduceMotion ? nil : DS.Motion.toggle) {
             expandedFAQ = expandedFAQ == item.id ? nil : item.id
         }
     }
@@ -172,6 +145,24 @@ private extension HelpSupportView {
     }
 }
 
-#Preview {
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Светлая") {
     HelpSupportView()
 }
+
+#Preview("Тёмная") {
+    HelpSupportView()
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Ответ раскрыт") {
+    HelpSupportView(expandedFAQ: FAQItem.all.first?.id)
+}
+
+#Preview("Ответ раскрыт · тёмная") {
+    HelpSupportView(expandedFAQ: FAQItem.all.first?.id)
+        .preferredColorScheme(.dark)
+}
+#endif

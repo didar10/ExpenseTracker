@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Кнопка с жесткой тенью: при нажатии лицевая сторона «вдавливается» в тень —
-/// за ~50 мс сдвигается на 3 pt в сторону тени и закрывает ее. Только для главных действий.
+/// за ~50 мс сдвигается на 2 pt в сторону тени, от тени остается полоска 1×1. Только для главных действий.
 /// При «Уменьшить движение» сдвига нет: тень просто исчезает на время нажатия.
 ///
 /// Неактивное состояние берется из `.disabled(_:)`: фон bg, пунктирная обводка, без тени
@@ -23,8 +23,6 @@ struct PressIntoShadowStyle: ButtonStyle {
         case danger
         /// Подтверждение удаления в алерте: красная заливка, белый текст, красная тень
         case dangerFilled
-        /// Кнопка-иконка с тенью на фоне surface: «+» в шапке бюджетов — `Budgets.html` (.rbtn)
-        case secondary
     }
 
     // MARK: - Properties
@@ -72,7 +70,7 @@ struct PressIntoShadowBody<Label: View>: View {
 
         switch variant {
         case .primary: return DS.Color.accent
-        case .danger, .secondary: return DS.Color.surface
+        case .danger: return DS.Color.surface
         case .dangerFilled: return DS.Color.dangerFill
         }
     }
@@ -82,7 +80,6 @@ struct PressIntoShadowBody<Label: View>: View {
 
         switch variant {
         case .primary: return DS.Color.onAccent
-        case .secondary: return DS.Color.ink
         case .danger: return DS.Color.danger
         case .dangerFilled: return DS.Color.onDanger
         }
@@ -90,14 +87,14 @@ struct PressIntoShadowBody<Label: View>: View {
 
     private var borderColor: Color {
         switch variant {
-        case .primary, .secondary, .dangerFilled: return DS.Color.ink
+        case .primary, .dangerFilled: return DS.Color.ink
         case .danger: return DS.Color.danger
         }
     }
 
     private var shadowColor: Color {
         switch variant {
-        case .primary, .secondary: return DS.Color.ink
+        case .primary: return DS.Color.ink
         case .danger, .dangerFilled: return DS.Color.danger
         }
     }
@@ -106,9 +103,9 @@ struct PressIntoShadowBody<Label: View>: View {
         isPressed && isEnabled
     }
 
-    /// Лицевая сторона сдвигается ровно на размер тени и закрывает ее
+    /// Лицевая сторона сдвигается на глубину нажатия — на 1 pt меньше тени
     private var faceOffset: CGSize {
-        isPressedDown && !reduceMotion ? CGSize(width: shadow.x, height: shadow.y) : .zero
+        isPressedDown && !reduceMotion ? CGSize(width: DS.Shadow.pressDepth, height: DS.Shadow.pressDepth) : .zero
     }
 
     /// Без сдвига тень некому закрыть — при «Уменьшить движение» она прячется сама

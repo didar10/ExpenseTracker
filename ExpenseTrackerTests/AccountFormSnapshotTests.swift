@@ -7,11 +7,11 @@ import Testing
 @Suite(.serialized)
 struct AccountFormSnapshotTests {
     @Test func create() {
-        assertScreenSnapshots(of: AccountFormView().fixture(FixtureEnvironment(.empty)))
+        assertScreenSnapshots(of: AccountFormView().fixture(SnapshotEnvironment.make(.empty)))
     }
 
     @Test func edit() throws {
-        let environment = FixtureEnvironment(.empty)
+        let environment = SnapshotEnvironment.make(.empty)
         let account = Account(name: "Наличные", icon: AccountKind.cash.icon, color: "green", initialBalance: 32_000)
         environment.context.insert(account)
         try environment.context.save()
@@ -24,6 +24,6 @@ struct AccountFormSnapshotTests {
         viewModel.selectedKind = .deposit
         viewModel.selectedColor = "black"
         viewModel.balanceInput = "1 234 567,50"
-        assertScreenSnapshots(of: AccountFormView(viewModel: viewModel).fixture(FixtureEnvironment(.empty)))
+        assertScreenSnapshots(of: AccountFormView(viewModel: viewModel).fixture(SnapshotEnvironment.make(.empty)))
     }
 }

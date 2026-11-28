@@ -83,6 +83,9 @@ struct CategoryTransactionsView: View {
             onCancel: deletion.cancelDeletion
         )
         .saveErrorAlert(isPresented: $deletion.showingSaveError)
+        .onChange(of: reduceMotion, initial: true) { _, isReduced in
+            deletion.reduceMotion = isReduced
+        }
     }
 
     private var header: some View {
@@ -126,7 +129,6 @@ struct CategoryTransactionsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(color.color, in: RoundedRectangle(cornerRadius: DS.Radius.card))
         .brutalBorder(radius: DS.Radius.card)
-        .hardShadow()
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.categoryTransactionsSummary)
     }
@@ -137,6 +139,8 @@ struct CategoryTransactionsView: View {
 #Preview("Данные · тёмная") { categoryTransactionsPreview().preferredColorScheme(.dark) }
 #Preview("Пусто") { categoryTransactionsPreview(empty: true) }
 #Preview("Пусто · тёмная") { categoryTransactionsPreview(empty: true).preferredColorScheme(.dark) }
+#Preview("Ошибка удаления") { categoryTransactionsPreview().saveErrorPreview() }
+#Preview("Ошибка удаления · тёмная") { categoryTransactionsPreview().saveErrorPreview().preferredColorScheme(.dark) }
 
 @MainActor
 private func categoryTransactionsPreview(empty: Bool = false) -> some View {
