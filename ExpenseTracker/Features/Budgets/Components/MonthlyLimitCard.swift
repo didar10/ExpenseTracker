@@ -57,15 +57,15 @@ private extension MonthlyLimitCard {
             Button(action: onEditLimit) {
                 HStack(spacing: DS.Spacing.sm) {
                     AppImage.pencil
-                        .font(.system(size: DS.Size.iconXS, weight: .semibold))
+                        .dsIcon(DS.Size.iconXS, weight: .semibold)
                         .accessibilityHidden(true)
 
                     Text(MoneyFormat.money(overview.limit))
                         .font(DS.Font.captionBold)
                         .lineLimit(1)
                 }
-                .padding(.horizontal, Metrics.pillPadding)
-                .frame(minHeight: Metrics.pillHeight)
+                .padding(.horizontal, DS.LimitCard.pillPadding)
+                .frame(minHeight: DS.LimitCard.pillHeight)
             }
             .buttonStyle(.outlineClick)
             .accessibilityLabel(AppString.budgetsEditLimitLabel(MoneyFormat.money(overview.limit)))
@@ -78,7 +78,7 @@ private extension MonthlyLimitCard {
                 .font(DS.Font.amountLimit)
                 .foregroundStyle(overview.isExceeded ? DS.Color.danger : DS.Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.amountMinimumScale)
+                .minimumScaleFactor(DS.LimitCard.amountMinimumScale)
                 .contentTransition(.numericText())
 
             Text(overview.isExceeded ? AppString.budgetsOverLimit : AppString.budgetsLeft)
@@ -109,6 +109,7 @@ private extension MonthlyLimitCard {
             .font(DS.Font.moneySmall)
             .foregroundStyle(DS.Color.ink2)
             .lineLimit(1)
+            .minimumScaleFactor(DS.LimitCard.amountMinimumScale)
     }
 
     @ViewBuilder
@@ -120,6 +121,7 @@ private extension MonthlyLimitCard {
                 .font(DS.Font.caption)
                 .foregroundStyle(DS.Color.ink2)
                 .lineLimit(1)
+                .minimumScaleFactor(DS.LimitCard.amountMinimumScale)
         }
     }
 
@@ -184,9 +186,9 @@ private struct PacePlaque: View {
             .foregroundStyle(textColor)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, DS.Spacing.sm)
-            .padding(.horizontal, Metrics.plaquePadding)
-            .background(fill, in: RoundedRectangle(cornerRadius: Metrics.plaqueRadius))
-            .brutalBorder(radius: Metrics.plaqueRadius)
+            .padding(.horizontal, DS.LimitCard.plaquePadding)
+            .background(fill, in: RoundedRectangle(cornerRadius: DS.LimitCard.plaqueRadius))
+            .brutalBorder(radius: DS.LimitCard.plaqueRadius)
     }
 }
 
@@ -222,25 +224,12 @@ struct LimitSpendingBar: View {
             }
             .animation(reduceMotion ? nil : DS.Motion.toggle, value: segments)
         }
-        .frame(height: Metrics.barHeight)
+        .frame(height: DS.LimitCard.barHeight)
         .background(DS.Color.surface)
-        .clipShape(RoundedRectangle(cornerRadius: Metrics.barRadius))
-        .brutalBorder(radius: Metrics.barRadius)
+        .clipShape(RoundedRectangle(cornerRadius: DS.LimitCard.barRadius))
+        .brutalBorder(radius: DS.LimitCard.barRadius)
         .accessibilityHidden(true)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Budgets.html`
-    static let pillHeight: CGFloat = 30
-    static let pillPadding: CGFloat = 10
-    static let amountMinimumScale: CGFloat = 0.6
-    static let barHeight: CGFloat = 22
-    static let barRadius: CGFloat = 8
-    static let plaquePadding: CGFloat = 10
-    static let plaqueRadius: CGFloat = 10
 }
 
 // MARK: - Previews

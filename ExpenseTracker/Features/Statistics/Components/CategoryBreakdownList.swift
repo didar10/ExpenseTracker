@@ -58,8 +58,8 @@ private extension CategoryBreakdownList {
                 .font(DS.Font.moneySmall)
                 .foregroundStyle(DS.Color.ink2)
         }
-        .padding(.horizontal, Metrics.headerInset)
-        .padding(.top, Metrics.headerTop)
+        .padding(.horizontal, DS.Breakdown.headerInset)
+        .padding(.top, DS.Breakdown.headerTop)
         .padding(.bottom, DS.Spacing.sm)
     }
 
@@ -73,7 +73,7 @@ private extension CategoryBreakdownList {
             HStack(spacing: DS.Spacing.md) {
                 CategoryTile(icon: statistic.icon, color: statistic.color, size: .medium)
 
-                VStack(alignment: .leading, spacing: Metrics.barTop) {
+                VStack(alignment: .leading, spacing: DS.Breakdown.barTop) {
                     Text(statistic.category.name)
                         .font(DS.Font.bodyBold)
                         .lineLimit(1)
@@ -99,8 +99,8 @@ private extension CategoryBreakdownList {
             }
             .padding(.vertical, DS.Spacing.sm)
             .padding(.leading, DS.Spacing.md)
-            .padding(.trailing, Metrics.trailingPadding)
-            .frame(minHeight: Metrics.rowHeight)
+            .padding(.trailing, DS.Breakdown.trailingPadding)
+            .frame(minHeight: DS.Breakdown.rowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.outlineClickSegment)
@@ -108,17 +108,6 @@ private extension CategoryBreakdownList {
         .accessibilityLabel("\(statistic.category.name), \(amount) \(AppString.currencySymbol), \(percent)")
         .accessibilityAddTraits(.isButton)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Statistics.html` (.sec, .li, .prog)
-    static let headerTop: CGFloat = 22
-    static let headerInset: CGFloat = 2
-    static let rowHeight: CGFloat = 56
-    static let trailingPadding: CGFloat = 14
-    static let barTop: CGFloat = 6
 }
 
 // MARK: - Previews

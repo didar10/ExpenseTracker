@@ -15,4 +15,5 @@ enum AccessibilityID {
     static let accountSelectionAdd = "accountSelection.add"
     static let dailyAllowanceCard = "dashboard.dailyAllowanceCard"
     static let monthlyLimitAmount = "monthlyLimit.amount"
+    static let periodTitle = "period.title"
 }

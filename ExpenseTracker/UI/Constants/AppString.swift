@@ -11,7 +11,6 @@ enum AppString {
 
     // MARK: - Common
 
-    static let currencyCode = "KZT"
     static let currencySymbol = "₸"
     /// Неразрывный пробел между разрядами суммы: 1 350 000
     static let amountGroupingSeparator = "\u{00A0}"
@@ -36,7 +35,6 @@ enum AppString {
     static let noTransactionsHint = String(localized: "no_transactions_hint")
     static let noTransactionsInPeriod = String(localized: "no_transactions_in_period")
     static let deleteTransaction = String(localized: "delete_transaction")
-    static let repeatTransaction = String(localized: "repeat_transaction")
     static let transactionDeleted = String(localized: "transaction_deleted")
     static let undo = String(localized: "undo")
     static let onAccounts = String(localized: "on_accounts")
@@ -125,14 +123,12 @@ enum AppString {
     static let allAccounts = String(localized: "all_accounts")
     static let noAccounts = String(localized: "no_accounts")
     static let chooseAccount = String(localized: "choose_account")
-    static let accountName = String(localized: "account_name")
     static let initialBalance = String(localized: "initial_balance")
     static let icon = String(localized: "icon")
     static let color = String(localized: "color")
     static let defaultAccount = String(localized: "default_account")
     static let defaultAccountHint = String(localized: "default_account_hint")
     static let deleteAccount = String(localized: "delete_account")
-    static let deleteAccountConfirm = String(localized: "delete_account_confirm")
     static let deleteAccountMessage = String(localized: "delete_account_message")
     static let editAccount = String(localized: "edit_account")
     static let newAccount = String(localized: "new_account")
@@ -144,7 +140,6 @@ enum AppString {
 
     static let saved = String(localized: "saved")
     static let enterAmount = String(localized: "enter_amount")
-    static let addComment = String(localized: "add_comment")
     static let selectDate = String(localized: "select_date")
     static let date = String(localized: "date")
     static let newTransaction = String(localized: "new_transaction")
@@ -154,8 +149,6 @@ enum AppString {
     static let discardChanges = String(localized: "discard_changes")
     static let discardAccountTitle = String(localized: "discard_account_title")
     static let discardCategoryTitle = String(localized: "discard_category_title")
-    static let keepEditing = String(localized: "keep_editing")
-    static let noCategoriesForType = String(localized: "no_categories_for_type")
     static let dayBeforeYesterday = String(localized: "day_before_yesterday")
     static let transactionType = String(localized: "transaction_type")
     static let accountSheetTitle = String(localized: "account_sheet_title")
@@ -231,9 +224,6 @@ enum AppString {
     // MARK: - Accessibility
 
     static let accessibilityClose = String(localized: "accessibility_close")
-    static let accessibilityDeleteDigit = String(localized: "accessibility_delete_digit")
-    static let accessibilityClearAmount = String(localized: "accessibility_clear_amount")
-    static let accessibilityDecimalSeparator = String(localized: "accessibility_decimal_separator")
     static let accessibilityAmount = String(localized: "accessibility_amount")
 
     // MARK: - Categories
@@ -270,7 +260,6 @@ enum AppString {
 
     static let noCategories = String(localized: "no_categories")
     static let createCategory = String(localized: "create_category")
-    static let createCategoryHint = String(localized: "create_category_hint")
     static let categories = String(localized: "categories")
     static let deleteCategoryConfirm = String(localized: "delete_category_confirm")
     static let deleteCategoryMessage = String(localized: "delete_category_message")
@@ -278,6 +267,13 @@ enum AppString {
     static let categoryName = String(localized: "category_name")
     static let enterName = String(localized: "enter_name")
     static let selectIcon = String(localized: "select_icon")
+
+    /// Название иконки категории для VoiceOver: «basket.fill» → «Корзина»
+    static func categoryIconName(_ symbol: String) -> String {
+        let key = "category_icon_" + symbol.replacingOccurrences(of: ".fill", with: "").replacingOccurrences(of: ".", with: "_")
+        let name = NSLocalizedString(key, comment: "Иконка категории")
+        return name == key ? String(localized: "category_icon_other") : name
+    }
     static let duplicateCategoryName = String(localized: "duplicate_category_name")
     static let editCategory = String(localized: "edit_category")
     static let newCategory = String(localized: "new_category")
@@ -285,7 +281,6 @@ enum AppString {
     static let addCategoryHint = String(localized: "add_category_hint")
     static let name = String(localized: "name")
     static let edit = String(localized: "edit")
-    static let categoryNameExample = String(localized: "category_name_example")
 
     // MARK: - Budgets
 
@@ -464,7 +459,6 @@ enum AppString {
     static let appName = String(localized: "app_name")
     static let settings = String(localized: "settings")
     static let general = String(localized: "general")
-    static let defaultCurrency = String(localized: "default_currency")
     static let information = String(localized: "information")
     static let privacyPolicy = String(localized: "privacy_policy")
     static let privacyPolicyShort = String(localized: "privacy_policy_short")
@@ -537,18 +531,23 @@ enum AppString {
     // MARK: - Debug
 
     #if DEBUG
-    static let debugSection = String(localized: "debug_section")
-    static let debugLoadFixture = String(localized: "debug_load_fixture")
-    static let debugLoadFixtureConfirm = String(localized: "debug_load_fixture_confirm")
-    static let debugLoadFixtureMessage = String(localized: "debug_load_fixture_message")
-    static let load = String(localized: "load")
-    static let dsCatalogTitle = String(localized: "ds_catalog_title")
-    static let dsCatalogColors = String(localized: "ds_catalog_colors")
-    static let dsCatalogCategoryColors = String(localized: "ds_catalog_category_colors")
-    static let dsCatalogFonts = String(localized: "ds_catalog_fonts")
-    static let dsCatalogStrokesAndShadows = String(localized: "ds_catalog_strokes_and_shadows")
-    static let dsCatalogRadii = String(localized: "ds_catalog_radii")
-    static let dsCatalogSpacing = String(localized: "ds_catalog_spacing")
+    /// Таблица `Debug.strings`: в Release ее нет
+    private enum Debug {
+        static let table = "Debug"
+    }
+
+    static let debugSection = String(localized: "debug_section", table: Debug.table)
+    static let debugLoadFixture = String(localized: "debug_load_fixture", table: Debug.table)
+    static let debugLoadFixtureConfirm = String(localized: "debug_load_fixture_confirm", table: Debug.table)
+    static let debugLoadFixtureMessage = String(localized: "debug_load_fixture_message", table: Debug.table)
+    static let load = String(localized: "load", table: Debug.table)
+    static let dsCatalogTitle = String(localized: "ds_catalog_title", table: Debug.table)
+    static let dsCatalogColors = String(localized: "ds_catalog_colors", table: Debug.table)
+    static let dsCatalogCategoryColors = String(localized: "ds_catalog_category_colors", table: Debug.table)
+    static let dsCatalogFonts = String(localized: "ds_catalog_fonts", table: Debug.table)
+    static let dsCatalogStrokesAndShadows = String(localized: "ds_catalog_strokes_and_shadows", table: Debug.table)
+    static let dsCatalogRadii = String(localized: "ds_catalog_radii", table: Debug.table)
+    static let dsCatalogSpacing = String(localized: "ds_catalog_spacing", table: Debug.table)
     #endif
 
     // MARK: - FAQ

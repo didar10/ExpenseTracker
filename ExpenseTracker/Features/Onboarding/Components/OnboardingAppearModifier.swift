@@ -15,6 +15,7 @@ struct OnboardingAppearModifier: ViewModifier {
     // MARK: - Properties
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isMotionFrozen) private var isMotionFrozen
 
     let isVisible: Bool
     var delay: Double = 0
@@ -31,15 +32,15 @@ struct OnboardingAppearModifier: ViewModifier {
     private var offset: CGFloat {
         guard !reduceMotion, !isVisible else { return .zero }
 
-        return AppSpacing.large
+        return DS.Spacing.lg
     }
 
     // MARK: - Body
 
     func body(content: Content) -> some View {
         content
-            .opacity(isVisible ? 1 : 0)
-            .offset(y: offset)
+            .opacity(isVisible || isMotionFrozen ? 1 : 0)
+            .offset(y: isMotionFrozen ? .zero : offset)
             .animation(animation, value: isVisible)
     }
 }

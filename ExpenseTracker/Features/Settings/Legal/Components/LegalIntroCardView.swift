@@ -7,71 +7,58 @@
 
 import SwiftUI
 
-/// Вводная карточка для правовых экранов (политика конфиденциальности, условия использования)
+/// Вводная карточка правового документа: плитка, название, дата обновления и вступление
 struct LegalIntroCardView: View {
 
     // MARK: - Properties
 
-    let icon: Image
-    let accentColor: Color
-    let title: String
-    let subtitle: String
-    var description: String?
+    let document: LegalDocument
 
     // MARK: - Body
 
     var body: some View {
-        AppCardView {
-            VStack(spacing: AppSpacing.large) {
-                iconBadge
+        Card {
+            VStack(alignment: .leading, spacing: DS.Spacing.md) {
+                HStack(spacing: DS.Spacing.md) {
+                    CategoryTile(icon: document.icon, color: document.color, size: .large)
+                        .accessibilityHidden(true)
 
-                VStack(spacing: AppSpacing.small) {
-                    AppText(title, style: .section, alignment: .center)
-
-                    AppText(
-                        subtitle,
-                        style: .caption,
-                        color: AppColor.textSecondary,
-                        alignment: .center
-                    )
+                    VStack(alignment: .leading, spacing: DS.Spacing.xxs) {
+                        Text(document.title)
+                            .font(DS.Font.bodyBold)
+                            .foregroundStyle(DS.Color.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        Text(document.updatedAt)
+                            .font(DS.Font.caption)
+                            .foregroundStyle(DS.Color.ink2)
+                    }
                 }
 
-                if let description {
-                    AppText(
-                        description,
-                        style: .bodySmaller,
-                        color: AppColor.textSecondary,
-                        alignment: .center
-                    )
+                if let intro = document.intro {
+                    Text(intro)
+                        .font(DS.Font.bodySmall)
+                        .foregroundStyle(DS.Color.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .padding(.vertical, AppSpacing.medium)
-            .frame(maxWidth: .infinity)
         }
-    }
-
-    // MARK: - Subviews
-
-    private var iconBadge: some View {
-        ZStack {
-            Circle()
-                .fill(accentColor.opacity(0.15))
-                .frame(width: AppSize.iconXXLarge, height: AppSize.iconXXLarge)
-
-            icon
-                .font(.system(size: AppSize.glyphXXLarge, weight: .semibold))
-                .foregroundStyle(accentColor)
-        }
+        .accessibilityElement(children: .combine)
     }
 }
 
-#Preview {
-    LegalIntroCardView(
-        icon: AppImage.handRaised,
-        accentColor: AppColor.decorativePurple,
-        title: AppString.privacyPolicy,
-        subtitle: AppString.lastUpdated
-    )
-    .padding(AppSpacing.large)
-    .background(AppColor.background)
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Светлая") {
+    LegalIntroCardView(document: .termsOfService)
+        .padding(DS.Spacing.xl)
+        .background(DS.Color.bg)
 }
+
+#Preview("Тёмная") {
+    LegalIntroCardView(document: .privacyPolicy)
+        .padding(DS.Spacing.xl)
+        .background(DS.Color.bg)
+        .preferredColorScheme(.dark)
+}
+#endif

@@ -47,7 +47,7 @@ struct DatePickerSheetContent: View {
                 PrimaryButton(title: AppString.done) {
                     onDone(date)
                 }
-                .padding(.top, Metrics.doneTop)
+                .padding(.top, DS.DatePickerSheet.doneTop)
             }
             .padding(.bottom, DS.Spacing.sm)
         }
@@ -71,7 +71,7 @@ private extension DatePickerSheetContent {
                     Text(quickDay.title)
                         .font(DS.Font.control)
                         .lineLimit(1)
-                        .minimumScaleFactor(Metrics.minimumScale)
+                        .minimumScaleFactor(DS.DatePickerSheet.minimumScale)
                         .padding(.horizontal, DS.Spacing.xs)
                         .frame(maxWidth: .infinity, minHeight: DS.Size.control)
                 }
@@ -94,11 +94,11 @@ private extension DatePickerSheetContent {
         VStack(spacing: DS.Spacing.sm) {
             monthHeader
 
-            LazyVGrid(columns: Metrics.columns, spacing: DS.Spacing.xs) {
+            LazyVGrid(columns: DS.DatePickerSheet.columns, spacing: DS.Spacing.xs) {
                 ForEach(Array(rules.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                     Text(symbol)
                         .dsLabel()
-                        .frame(minHeight: Metrics.weekdayHeight)
+                        .frame(minHeight: DS.DatePickerSheet.weekdayHeight)
                         .accessibilityHidden(true)
                 }
 
@@ -107,14 +107,14 @@ private extension DatePickerSheetContent {
                         dayCell(day)
                     } else {
                         Color.clear
-                            .frame(height: Metrics.dayHeight)
+                            .frame(height: DS.DatePickerSheet.dayHeight)
                             .accessibilityHidden(true)
                     }
                 }
             }
         }
-        .padding(.horizontal, Metrics.cardPadding)
-        .padding(.top, Metrics.cardPadding)
+        .padding(.horizontal, DS.DatePickerSheet.cardPadding)
+        .padding(.top, DS.DatePickerSheet.cardPadding)
         .padding(.bottom, DS.Spacing.md)
         .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.card))
         .brutalBorder(radius: DS.Radius.card)
@@ -142,10 +142,10 @@ private extension DatePickerSheetContent {
             }
         } label: {
             icon
-                .font(.system(size: DS.Size.iconM, weight: .semibold))
-                .frame(width: Metrics.monthButton, height: Metrics.monthButton)
+                .dsIcon(DS.Size.iconM, weight: .semibold)
+                .frame(width: DS.DatePickerSheet.monthButton, height: DS.DatePickerSheet.monthButton)
         }
-        .buttonStyle(OutlineClickStyle(shape: .segment(radius: Metrics.dayRadius), fill: .clear))
+        .buttonStyle(OutlineClickStyle(shape: .segment(radius: DS.DatePickerSheet.dayRadius), fill: .clear))
         .disabled(!isEnabled)
         .accessibilityLabel(label)
     }
@@ -155,7 +155,7 @@ private extension DatePickerSheetContent {
         let isSelected = calendar.isDate(day, inSameDayAs: date)
         let isToday = calendar.isDate(day, inSameDayAs: rules.now)
         let isSelectable = rules.isSelectable(day: day)
-        let shape = RoundedRectangle(cornerRadius: Metrics.dayRadius)
+        let shape = RoundedRectangle(cornerRadius: DS.DatePickerSheet.dayRadius)
 
         return Button {
             select(rules.date(onDay: day, keepingTimeOf: date))
@@ -164,7 +164,7 @@ private extension DatePickerSheetContent {
                 .font(DS.Font.calendarDay)
                 .fontWeight(isSelected ? .bold : nil)
                 .foregroundStyle(foreground(isSelected: isSelected, isSelectable: isSelectable))
-                .frame(maxWidth: .infinity, minHeight: Metrics.dayHeight)
+                .frame(maxWidth: .infinity, minHeight: DS.DatePickerSheet.dayHeight)
                 .background(isSelected ? DS.Color.accent : .clear, in: shape)
                 .overlay {
                     if isSelected || isToday {
@@ -174,7 +174,7 @@ private extension DatePickerSheetContent {
                 .contentShape(shape)
         }
         // Выбранный день и сегодня обводит сама метка, щелчок добавляет заливку и обводку 2.5 pt
-        .buttonStyle(OutlineClickStyle(shape: .segment(radius: Metrics.dayRadius), fill: .clear))
+        .buttonStyle(OutlineClickStyle(shape: .segment(radius: DS.DatePickerSheet.dayRadius), fill: .clear))
         .disabled(!isSelectable)
         .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -191,7 +191,7 @@ private extension DatePickerSheetContent {
 private extension DatePickerSheetContent {
 
     var timeRow: some View {
-        HStack(spacing: Metrics.timeSpacing) {
+        HStack(spacing: DS.DatePickerSheet.timeSpacing) {
             Text(AppString.time)
                 .font(DS.Font.control)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -200,16 +200,16 @@ private extension DatePickerSheetContent {
 
             Text(rules.timeText(for: date))
                 .font(DS.Font.time)
-                .frame(minWidth: Metrics.timeWidth)
+                .frame(minWidth: DS.DatePickerSheet.timeWidth)
                 .accessibilityLabel(AppString.time)
                 .accessibilityValue(rules.timeText(for: date))
 
             stepButton(icon: DS.Icon.plus, label: AppString.timeLater, forward: true)
         }
         .foregroundStyle(DS.Color.ink)
-        .padding(.leading, Metrics.timeLeading)
+        .padding(.leading, DS.DatePickerSheet.timeLeading)
         .padding(.trailing, DS.Spacing.sm)
-        .frame(minHeight: Metrics.timeRowHeight)
+        .frame(minHeight: DS.DatePickerSheet.timeRowHeight)
         .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.control))
         .brutalBorder(radius: DS.Radius.control)
     }
@@ -222,10 +222,10 @@ private extension DatePickerSheetContent {
             date = stepped
         } label: {
             icon
-                .font(.system(size: DS.Size.iconS, weight: .bold))
-                .frame(width: Metrics.stepButton, height: Metrics.stepButton)
+                .dsIcon(DS.Size.iconS, weight: .bold)
+                .frame(width: DS.DatePickerSheet.stepButton, height: DS.DatePickerSheet.stepButton)
         }
-        .buttonStyle(OutlineClickStyle(shape: .bordered(radius: Metrics.stepRadius), fill: DS.Color.bg))
+        .buttonStyle(OutlineClickStyle(shape: .bordered(radius: DS.DatePickerSheet.stepRadius), fill: DS.Color.bg))
         .disabled(stepped == nil)
         .accessibilityLabel(label)
     }
@@ -241,26 +241,6 @@ private extension DatePickerSheetContent {
             month = rules.monthStart(of: newDate)
         }
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/DatePicker.html` (.qd, .cal, .cg, .trow)
-    static let columns = Array(repeating: GridItem(.flexible(), spacing: DS.Spacing.xs), count: 7)
-    static let cardPadding: CGFloat = 10
-    static let monthButton: CGFloat = 36
-    static let weekdayHeight: CGFloat = 20
-    static let dayHeight: CGFloat = 40
-    static let dayRadius: CGFloat = 10
-    static let timeRowHeight: CGFloat = 48
-    static let timeLeading: CGFloat = 14
-    static let timeSpacing: CGFloat = 6
-    static let timeWidth: CGFloat = 56
-    static let stepButton: CGFloat = 34
-    static let stepRadius: CGFloat = 9
-    static let doneTop: CGFloat = 14
-    static let minimumScale: CGFloat = 0.8
 }
 
 // MARK: - Previews
@@ -291,5 +271,18 @@ private enum DatePickerPreviewData {
         DatePickerSheetContent(date: DatePickerPreviewData.rules.now, rules: DatePickerPreviewData.rules) { _ in }
     }
     .preferredColorScheme(.dark)
+}
+
+#Preview("Выбран день · темная") {
+    BrutalSheetLayout(title: AppString.date, actionTitle: AppString.cancel) {
+        DatePickerSheetContent(date: DatePickerPreviewData.selected, rules: DatePickerPreviewData.rules) { _ in }
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Сегодня · светлая") {
+    BrutalSheetLayout(title: AppString.date, actionTitle: AppString.cancel) {
+        DatePickerSheetContent(date: DatePickerPreviewData.rules.now, rules: DatePickerPreviewData.rules) { _ in }
+    }
 }
 #endif

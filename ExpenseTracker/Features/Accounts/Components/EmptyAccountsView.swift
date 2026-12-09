@@ -7,7 +7,7 @@ struct EmptyAccountsView: View {
         Card(style: .dashed, padding: nil) {
             VStack(spacing: .zero) {
                 Image(systemName: "wallet.bifold")
-                    .font(.system(size: DS.Size.iconAdd, weight: .semibold))
+                    .dsIcon(DS.Size.iconAdd, weight: .semibold)
                     .foregroundStyle(DS.Color.onAccent)
                     .frame(width: DS.AccountList.emptyIconSize, height: DS.AccountList.emptyIconSize)
                     .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: DS.AccountList.emptyIconRadius))
@@ -35,9 +35,11 @@ struct EmptyAccountsView: View {
     }
 }
 
+#if DEBUG
 #Preview("Пусто · светлая") {
     EmptyAccountsView(onAddTap: {}).padding(DS.Spacing.xl).background(DS.Color.bg)
 }
 #Preview("Пусто · темная") {
     EmptyAccountsView(onAddTap: {}).padding(DS.Spacing.xl).background(DS.Color.bg).preferredColorScheme(.dark)
 }
+#endif

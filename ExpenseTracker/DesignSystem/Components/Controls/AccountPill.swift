@@ -78,7 +78,7 @@ extension AccountPill {
             }
 
             DS.Icon.chevronDown
-                .font(.system(size: DS.Size.iconS, weight: .bold))
+                .dsIcon(DS.Size.iconS, weight: .bold)
         }
         .padding(.leading, DS.Spacing.sm)
         .padding(.trailing, Metrics.trailingPadding)
@@ -88,7 +88,7 @@ extension AccountPill {
 
     private var iconBadge: some View {
         icon
-            .font(.system(size: DS.Size.iconS, weight: .semibold))
+            .dsIcon(DS.Size.iconS, weight: .semibold)
             .foregroundStyle(DS.Color.onAccent)
             .frame(width: Metrics.badge, height: Metrics.badge)
             .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: Metrics.badgeRadius))

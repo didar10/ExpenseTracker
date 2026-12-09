@@ -92,6 +92,8 @@ extension DS {
         static let calendarDay = SwiftUI.Font.custom(FontName.jetBrainsMonoMedium.rawValue, size: Size.calendarDay, relativeTo: .subheadline)
         /// Время на листе даты — JetBrains Mono Bold 16
         static let time = SwiftUI.Font.custom(FontName.jetBrainsMonoBold.rawValue, size: Size.time, relativeTo: .callout)
+        /// Бейдж «ПО УМОЛЧ.» у счета — JetBrains Mono Bold 10
+        static let badgeSmall = SwiftUI.Font.custom(FontName.jetBrainsMonoBold.rawValue, size: Size.badgeSmall, relativeTo: .caption2)
         /// Бейдж процента бюджета — JetBrains Mono Bold 12
         static let badge = SwiftUI.Font.custom(FontName.jetBrainsMonoBold.rawValue, size: Size.moneySmall, relativeTo: .caption)
         /// Сумма внутри мелкой подсказки — JetBrains Mono Bold 12
@@ -123,6 +125,8 @@ extension DS.Font {
         static let expression: CGFloat = 15
         static let moneyTiny: CGFloat = 11
         static let moneySmall: CGFloat = 12
+        static let badgeSmall: CGFloat = 10
+        static let appName: CGFloat = 16
         static let monthTitle: CGFloat = 16
         static let calendarDay: CGFloat = 15
         static let time: CGFloat = 16

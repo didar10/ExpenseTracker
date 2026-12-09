@@ -27,8 +27,6 @@ struct DailyAllowanceCard: View {
                 LimitPrompt(action: action)
             }
         }
-        .accessibilityIdentifier(AccessibilityID.dailyAllowanceCard)
-        .accessibilityHint(AppString.monthlyLimitTitle)
     }
 }
 
@@ -56,11 +54,11 @@ private struct AllowanceContent: View {
                     Spacer(minLength: DS.Spacing.sm)
 
                     DS.Icon.chevronRight
-                        .font(.system(size: DS.Size.iconS, weight: .bold))
+                        .dsIcon(DS.Size.iconS, weight: .bold)
                 }
 
                 amountRow
-                    .padding(.top, Metrics.amountTop)
+                    .padding(.top, DS.DailyAllowance.amountTop)
 
                 ProgressBar(progress: summary.spentFraction, size: .compact)
                     .padding(.top, DS.Spacing.md)
@@ -77,7 +75,7 @@ private struct AllowanceContent: View {
                 .font(DS.Font.caption)
                 .foregroundStyle(DS.Color.ink2)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.minimumScale)
+                .minimumScaleFactor(DS.DailyAllowance.minimumScale)
                 .padding(.top, DS.Spacing.sm)
             }
             .padding(Card<EmptyView>.defaultPadding)
@@ -86,18 +84,19 @@ private struct AllowanceContent: View {
         .buttonStyle(.outlineClick(radius: DS.Radius.card))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
+        .dailyAllowanceAccessibility()
     }
 
     // MARK: - Subviews
 
     private var amountRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Metrics.amountSpacing) {
+        HStack(alignment: .firstTextBaseline, spacing: DS.DailyAllowance.amountSpacing) {
             Text(MoneyFormat.money(summary.headlineAmount))
                 .font(DS.Font.amountM)
                 // Перерасход — красным: заголовок карточки уже назвал его
                 .foregroundStyle(summary.isOver ? DS.Color.danger : DS.Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.minimumScale)
+                .minimumScaleFactor(DS.DailyAllowance.minimumScale)
                 .contentTransition(.numericText())
 
             if let allowanceOf = summary.allowanceOf {
@@ -134,13 +133,13 @@ private struct LimitPrompt: View {
             Card(style: .dashed, padding: EdgeInsets(top: DS.Spacing.lg, leading: DS.Spacing.lg, bottom: DS.Spacing.lg, trailing: DS.Spacing.lg)) {
                 HStack(spacing: DS.Spacing.md) {
                     AppImage.limitTarget
-                        .font(.system(size: DS.Size.iconL, weight: .semibold))
+                        .dsIcon(DS.Size.iconL, weight: .semibold)
                         .foregroundStyle(DS.Color.onAccent)
-                        .frame(width: Metrics.promptIcon, height: Metrics.promptIcon)
-                        .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: Metrics.promptIconRadius))
-                        .brutalBorder(radius: Metrics.promptIconRadius)
+                        .frame(width: DS.DailyAllowance.promptIcon, height: DS.DailyAllowance.promptIcon)
+                        .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: DS.DailyAllowance.promptIconRadius))
+                        .brutalBorder(radius: DS.DailyAllowance.promptIconRadius)
 
-                    VStack(alignment: .leading, spacing: Metrics.promptTextSpacing) {
+                    VStack(alignment: .leading, spacing: DS.DailyAllowance.promptTextSpacing) {
                         Text(AppString.monthlyLimitPromptTitle)
                             .font(DS.Font.bodyBold)
 
@@ -152,7 +151,7 @@ private struct LimitPrompt: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                     DS.Icon.chevronRight
-                        .font(.system(size: DS.Size.iconS, weight: .bold))
+                        .dsIcon(DS.Size.iconS, weight: .bold)
                 }
             }
         }
@@ -160,19 +159,20 @@ private struct LimitPrompt: View {
         .buttonStyle(OutlineClickStyle(shape: .segment(radius: DS.Radius.card), fill: .clear))
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card))
         .accessibilityElement(children: .combine)
+        .dailyAllowanceAccessibility()
     }
 }
 
-// MARK: - Metrics
+// MARK: - Accessibility
 
-private enum Metrics {
-    /// Размеры из `Design/html/Main.html` (карточка лимита) и `MainEmpty.html` (.dashed)
-    static let amountTop: CGFloat = 6
-    static let amountSpacing: CGFloat = 10
-    static let promptIcon: CGFloat = 40
-    static let promptIconRadius: CGFloat = 9
-    static let promptTextSpacing: CGFloat = 2
-    static let minimumScale: CGFloat = 0.6
+private extension View {
+
+    /// Идентификатор и подсказка — на самой кнопке: на обертке они попадали
+    /// на отдельный контейнер, и UI-тест не находил кнопку по идентификатору
+    func dailyAllowanceAccessibility() -> some View {
+        accessibilityIdentifier(AccessibilityID.dailyAllowanceCard)
+            .accessibilityHint(AppString.monthlyLimitTitle)
+    }
 }
 
 // MARK: - Previews

@@ -24,11 +24,11 @@ struct DashedActionRow: View {
         Button(action: action) {
             HStack(spacing: DS.Spacing.md) {
                 icon
-                    .font(.system(size: DS.Size.iconM, weight: .bold))
-                    .frame(width: Metrics.tileSide, height: Metrics.tileSide)
-                    .background(DS.Color.bg, in: RoundedRectangle(cornerRadius: Metrics.tileRadius))
+                    .dsIcon(DS.Size.iconM, weight: .bold)
+                    .frame(width: DS.DashedRow.tileSide, height: DS.DashedRow.tileSide)
+                    .background(DS.Color.bg, in: RoundedRectangle(cornerRadius: DS.DashedRow.tileRadius))
                     .overlay {
-                        RoundedRectangle(cornerRadius: Metrics.tileRadius)
+                        RoundedRectangle(cornerRadius: DS.DashedRow.tileRadius)
                             .strokeBorder(DS.Color.ink, style: dashedStroke)
                     }
                     .accessibilityHidden(true)
@@ -45,16 +45,16 @@ struct DashedActionRow: View {
                     }
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.minimumScale)
+                .minimumScaleFactor(DS.DashedRow.minimumScale)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 DS.Icon.chevronRight
-                    .font(.system(size: DS.Size.iconS, weight: .bold))
+                    .dsIcon(DS.Size.iconS, weight: .bold)
                     .foregroundStyle(DS.Color.ink)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, Metrics.horizontalPadding)
-            .frame(minHeight: Metrics.height)
+            .padding(.horizontal, DS.DashedRow.horizontalPadding)
+            .frame(minHeight: DS.DashedRow.height)
             .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card))
             .overlay {
                 RoundedRectangle(cornerRadius: DS.Radius.card)
@@ -72,17 +72,6 @@ struct DashedActionRow: View {
     private var dashedStroke: StrokeStyle {
         StrokeStyle(lineWidth: DS.Stroke.regular, dash: DS.Stroke.dash)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Budgets.html` (.dashed)
-    static let height: CGFloat = 54
-    static let horizontalPadding: CGFloat = 14
-    static let tileSide: CGFloat = 34
-    static let tileRadius: CGFloat = 9
-    static let minimumScale: CGFloat = 0.8
 }
 
 // MARK: - Previews

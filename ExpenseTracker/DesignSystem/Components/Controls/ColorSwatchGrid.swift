@@ -36,9 +36,11 @@ struct ColorSwatchGrid: View {
     }
 }
 
+#if DEBUG
 #Preview("Светлая") {
     ColorSwatchGrid(selection: .constant(.yellow)).padding(DS.Spacing.xl).background(DS.Color.bg)
 }
 #Preview("Темная") {
     ColorSwatchGrid(selection: .constant(.green)).padding(DS.Spacing.xl).background(DS.Color.bg).preferredColorScheme(.dark)
 }
+#endif

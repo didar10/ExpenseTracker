@@ -22,11 +22,11 @@ struct DashboardEmptyState: View {
     var body: some View {
         VStack(spacing: .zero) {
             AppImage.textAlign
-                .font(.system(size: DS.Size.iconXL, weight: .semibold))
+                .dsIcon(DS.Size.iconXL, weight: .semibold)
                 .foregroundStyle(DS.Color.ink)
-                .frame(width: Metrics.frame, height: Metrics.frame)
+                .frame(width: DS.DashboardEmpty.frame, height: DS.DashboardEmpty.frame)
                 .overlay {
-                    RoundedRectangle(cornerRadius: Metrics.frameRadius)
+                    RoundedRectangle(cornerRadius: DS.DashboardEmpty.frameRadius)
                         .strokeBorder(DS.Color.ink, style: StrokeStyle(lineWidth: DS.Stroke.regular, dash: DS.Stroke.dash))
                 }
                 .accessibilityHidden(true)
@@ -40,8 +40,8 @@ struct DashboardEmptyState: View {
             Text(hint)
                 .font(DS.Font.bodySmall)
                 .foregroundStyle(DS.Color.ink2)
-                .frame(maxWidth: Metrics.hintWidth)
-                .padding(.top, Metrics.hintTop)
+                .frame(maxWidth: DS.DashboardEmpty.hintWidth)
+                .padding(.top, DS.DashboardEmpty.hintTop)
 
             if let onShowAllTime {
                 Button(action: onShowAllTime) {
@@ -57,16 +57,6 @@ struct DashboardEmptyState: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/MainEmpty.html`
-    static let frame: CGFloat = 72
-    static let frameRadius: CGFloat = 18
-    static let hintTop: CGFloat = 6
-    static let hintWidth: CGFloat = 260
 }
 
 // MARK: - Previews

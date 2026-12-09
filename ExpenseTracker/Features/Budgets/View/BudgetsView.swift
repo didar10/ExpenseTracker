@@ -52,12 +52,12 @@ struct BudgetsView: View {
 
                     if viewModel.isEmpty {
                         BudgetsEmptyState(onSetLimit: viewModel.editMonthlyLimit, onAddBudget: viewModel.addBudget)
-                            .padding(.top, Metrics.emptyTop)
+                            .padding(.top, DS.Budgets.emptyTop)
                     } else {
                         content
                     }
                 }
-                .padding(.top, Metrics.selectorTop)
+                .padding(.top, DS.Budgets.selectorTop)
                 .padding(.horizontal, DS.Spacing.xl)
                 .padding(.bottom, DS.Spacing.lg)
                 .animation(reduceMotion ? nil : DS.Motion.toggle, value: viewModel.items)
@@ -113,9 +113,9 @@ private extension BudgetsView {
 
             Spacer(minLength: DS.Spacing.sm)
 
-            IconButton(icon: DS.Icon.plus, accessibilityLabel: AppString.newBudget, elevation: .raised, action: viewModel.addBudget)
+            IconButton(icon: DS.Icon.plus, accessibilityLabel: AppString.newBudget, action: viewModel.addBudget)
         }
-        .frame(minHeight: Metrics.titleHeight)
+        .frame(minHeight: DS.Budgets.titleHeight)
         .padding(.top, DS.Spacing.xs)
     }
 
@@ -171,7 +171,7 @@ private extension BudgetsView {
             subtitle: unallocatedSubtitle,
             action: viewModel.addBudget
         )
-        .padding(.top, viewModel.items.isEmpty ? .zero : Metrics.addRowTop)
+        .padding(.top, viewModel.items.isEmpty ? .zero : DS.Budgets.addRowTop)
     }
 
     var sectionHeader: some View {
@@ -186,10 +186,10 @@ private extension BudgetsView {
                 .font(DS.Font.moneySmall)
                 .foregroundStyle(DS.Color.ink2)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.minimumScale)
+                .minimumScaleFactor(DS.Budgets.minimumScale)
         }
-        .padding(.horizontal, Metrics.sectionInset)
-        .padding(.top, Metrics.sectionTop)
+        .padding(.horizontal, DS.Budgets.sectionInset)
+        .padding(.top, DS.Budgets.sectionTop)
         .padding(.bottom, DS.Spacing.sm)
     }
 
@@ -227,19 +227,6 @@ private extension BudgetsView {
             ? AppString.budgetsUnallocated(MoneyFormat.money(unallocated))
             : AppString.budgetsOverAllocated(MoneyFormat.money(-unallocated))
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Budgets.html` и `BudgetsEmpty.html`
-    static let titleHeight: CGFloat = 48
-    static let selectorTop: CGFloat = 10
-    static let emptyTop: CGFloat = 18
-    static let sectionTop: CGFloat = 22
-    static let sectionInset: CGFloat = 2
-    static let addRowTop: CGFloat = 10
-    static let minimumScale: CGFloat = 0.8
 }
 
 // MARK: - Previews

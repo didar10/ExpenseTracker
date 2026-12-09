@@ -16,6 +16,7 @@ final class MonthlyLimitUITests: XCTestCase {
     private enum Identifier {
         static let dailyAllowanceCard = "dashboard.dailyAllowanceCard"
         static let amount = "monthlyLimit.amount"
+        static let periodTitle = "period.title"
     }
 
     private let groupingSeparator = "\u{00A0}"
@@ -41,6 +42,8 @@ final class MonthlyLimitUITests: XCTestCase {
             skipOnboarding.tap()
         }
 
+        selectCurrentMonth(in: app)
+
         let card = app.buttons[Identifier.dailyAllowanceCard]
         XCTAssertTrue(card.waitForExistence(timeout: timeout))
         card.tap()
@@ -62,5 +65,19 @@ final class MonthlyLimitUITests: XCTestCase {
 
         XCTAssertTrue(amount.label.hasPrefix("500\(groupingSeparator)000"))
         XCTAssertTrue(app.buttons["Сохранить"].isEnabled)
+    }
+
+    // MARK: - Private Methods
+
+    /// Карточка лимита видна только за текущий месяц, а период главной запоминается
+    /// между запусками: после «Все время» тест не находил карточку
+    private func selectCurrentMonth(in app: XCUIApplication) {
+        let period = app.buttons[Identifier.periodTitle].firstMatch
+        XCTAssertTrue(period.waitForExistence(timeout: timeout))
+        period.tap()
+
+        let month = app.buttons["Месяц"]
+        XCTAssertTrue(month.waitForExistence(timeout: timeout))
+        month.tap()
     }
 }

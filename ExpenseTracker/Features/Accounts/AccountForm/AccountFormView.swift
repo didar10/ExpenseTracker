@@ -86,7 +86,7 @@ struct AccountFormView: View {
                     showingDeleteAlert = true
                 } label: {
                     DS.Icon.trash
-                        .font(.system(size: DS.Size.iconM, weight: .semibold))
+                        .dsIcon(DS.Size.iconM, weight: .semibold)
                         .frame(width: DS.Size.control, height: DS.Size.control)
                 }
                 .buttonStyle(PressIntoShadowStyle(variant: .danger))

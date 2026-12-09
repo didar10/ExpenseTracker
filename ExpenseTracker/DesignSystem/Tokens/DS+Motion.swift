@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Неподвижный кадр для снимков экрана: курсор суммы не мигает, элементы онбординга
+    /// видны сразу, без отложенного появления. Иначе кадр зависит от момента съемки
+    @Entry var isMotionFrozen = false
+}
+
 extension DS {
 
     /// Анимации и тайминги отклика
@@ -43,6 +49,17 @@ extension DS {
             static let backDuration: TimeInterval = 0.06
             /// «Уменьшить движение»: сумма коротко тускнеет вместо сдвига
             static let reducedOpacity: Double = 0.5
+        }
+
+        /// Смена онбординга на приложение: онбординг уходит от пользователя,
+        /// приложение приходит из глубины — `AppRootView`
+        enum AppEntry {
+            static let appEnterScale: CGFloat = 0.96
+            static let onboardingExitScale: CGFloat = 1.04
+            static let response: Double = 0.45
+            static let dampingFraction: Double = 1
+            /// «Уменьшить движение»: только короткое проявление
+            static let reducedDuration: Double = 0.2
         }
 
         /// Блочный курсор после суммы: шаг 1 с — полсекунды виден, полсекунды скрыт

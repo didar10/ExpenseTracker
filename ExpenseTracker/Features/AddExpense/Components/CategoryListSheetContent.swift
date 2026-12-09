@@ -61,9 +61,9 @@ struct CategoryListSheetContent: View {
 private extension CategoryListSheetContent {
 
     var searchField: some View {
-        HStack(spacing: Metrics.searchSpacing) {
+        HStack(spacing: DS.CategoryListSheet.searchSpacing) {
             DS.Icon.search
-                .font(.system(size: DS.Size.iconM, weight: .semibold))
+                .dsIcon(DS.Size.iconM, weight: .semibold)
                 .foregroundStyle(DS.Color.ink)
                 .accessibilityHidden(true)
 
@@ -79,7 +79,7 @@ private extension CategoryListSheetContent {
             .autocorrectionDisabled()
         }
         .padding(.horizontal, DS.Spacing.md)
-        .frame(minHeight: Metrics.searchHeight)
+        .frame(minHeight: DS.CategoryListSheet.searchHeight)
         .background(DS.Color.surface, in: RoundedRectangle(cornerRadius: DS.Radius.control))
         .brutalBorder(radius: DS.Radius.control, lineWidth: isSearchFocused ? DS.Stroke.pressed : DS.Stroke.regular)
     }
@@ -114,7 +114,7 @@ private extension CategoryListSheetContent {
                             .font(DS.Font.body)
                             .foregroundStyle(DS.Color.ink2)
                             .frame(maxWidth: .infinity)
-                            .padding(Metrics.emptyPadding)
+                            .padding(DS.CategoryListSheet.emptyPadding)
                     }
                 }
             }
@@ -142,9 +142,9 @@ private extension CategoryListSheetContent {
                         .foregroundStyle(isSelected ? DS.Color.onAccent : DS.Color.ink2)
                 }
             }
-            .padding(.leading, Metrics.rowLeading)
-            .padding(.trailing, Metrics.rowTrailing)
-            .frame(minHeight: Metrics.rowHeight)
+            .padding(.leading, DS.CategoryListSheet.rowLeading)
+            .padding(.trailing, DS.CategoryListSheet.rowTrailing)
+            .frame(minHeight: DS.CategoryListSheet.rowHeight)
             .background(isSelected ? DS.Color.accent : .clear)
             .contentShape(Rectangle())
         }
@@ -160,26 +160,12 @@ private extension CategoryListSheetContent {
 
     func tile(icon: Image, color: Color, iconColor: Color = DS.Color.ink) -> some View {
         icon
-            .font(.system(size: DS.Size.iconS, weight: .semibold))
+            .dsIcon(DS.Size.iconS, weight: .semibold)
             .foregroundStyle(iconColor)
-            .frame(width: Metrics.tile, height: Metrics.tile)
-            .background(color, in: RoundedRectangle(cornerRadius: Metrics.tileRadius))
-            .brutalBorder(radius: Metrics.tileRadius)
+            .frame(width: DS.CategoryListSheet.tile, height: DS.CategoryListSheet.tile)
+            .background(color, in: RoundedRectangle(cornerRadius: DS.CategoryListSheet.tileRadius))
+            .brutalBorder(radius: DS.CategoryListSheet.tileRadius)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/CategoryCarousel-06.html` (.srch, .r, .tl)
-    static let searchHeight: CGFloat = 46
-    static let searchSpacing: CGFloat = 10
-    static let rowHeight: CGFloat = 54
-    static let rowLeading: CGFloat = 10
-    static let rowTrailing: CGFloat = 14
-    static let tile: CGFloat = 34
-    static let tileRadius: CGFloat = 9
-    static let emptyPadding: CGFloat = 28
 }
 
 // MARK: - Previews
@@ -198,9 +184,29 @@ private enum Metrics {
     .preferredColorScheme(.dark)
 }
 
-#Preview("Пусто") {
+#Preview("Данные · темная") {
+    BrutalSheetLayout(title: AppString.categories) {
+        CategoryListSheetContent(categories: CarouselPreviewData.categories, selection: nil) { _ in }
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Выбрана категория · светлая") {
+    BrutalSheetLayout(title: AppString.categories) {
+        CategoryListSheetContent(categories: CarouselPreviewData.categories, selection: CarouselPreviewData.categories.first?.id) { _ in }
+    }
+}
+
+#Preview("Пусто · светлая") {
     BrutalSheetLayout(title: AppString.categories) {
         CategoryListSheetContent(categories: [], selection: nil) { _ in }
     }
+}
+
+#Preview("Пусто · темная") {
+    BrutalSheetLayout(title: AppString.categories) {
+        CategoryListSheetContent(categories: [], selection: nil) { _ in }
+    }
+    .preferredColorScheme(.dark)
 }
 #endif

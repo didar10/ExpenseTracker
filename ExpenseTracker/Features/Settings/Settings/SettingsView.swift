@@ -50,7 +50,10 @@ struct SettingsView: View {
         .scrollBounceBehavior(.basedOnSize)
         .scrollIndicators(.hidden)
         .background(DS.Color.bg)
-        .sheet(item: $coordinator.activeRoute) { route in
+        .sheet(item: $coordinator.sheetRoute) { route in
+            SettingsRouteView(route: route)
+        }
+        .fullScreenCover(item: $coordinator.fullScreenRoute) { route in
             SettingsRouteView(route: route)
         }
         .brutalAlert(
@@ -206,4 +209,6 @@ private struct SettingsPreview: View {
 #Preview("Тёмная") { SettingsPreview(fixture: .sample).preferredColorScheme(.dark) }
 #Preview("Пустая база") { SettingsPreview(fixture: .empty) }
 #Preview("Пустая база · тёмная") { SettingsPreview(fixture: .empty).preferredColorScheme(.dark) }
+#Preview("Ошибка сохранения") { SettingsPreview(fixture: .sample).saveErrorPreview() }
+#Preview("Ошибка сохранения · тёмная") { SettingsPreview(fixture: .sample).saveErrorPreview().preferredColorScheme(.dark) }
 #endif

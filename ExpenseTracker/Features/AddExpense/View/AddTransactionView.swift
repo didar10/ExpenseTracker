@@ -30,7 +30,7 @@ struct AddTransactionView: View {
     @State private var showingDeleteAlert = false
     /// Удаление выполняется после закрытия листа: экран не должен читать удаленную модель
     @State private var isDeletionConfirmed = false
-    /// Лист ниже `Metrics.compactHeight` (iPhone SE): сумма мельче, зазоры меньше
+    /// Лист ниже `DS.AddTransaction.compactHeight` (iPhone SE): сумма мельче, зазоры меньше
     @State private var isCompact = false
 
     @Query(sort: \Category.name)
@@ -57,6 +57,11 @@ struct AddTransactionView: View {
                 accountSelection: accountSelection
             )
         )
+        self.onDelete = onDelete
+    }
+
+    init(viewModel: AddTransactionViewModel, onDelete: ((Transaction) -> Void)? = nil) {
+        _viewModel = StateObject(wrappedValue: viewModel)
         self.onDelete = onDelete
     }
 
@@ -92,52 +97,15 @@ struct AddTransactionView: View {
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: .zero) {
-            header
-
-            AmountHeaderView(
-                expression: viewModel.expressionText,
-                amount: viewModel.amountText,
-                isPlaceholder: viewModel.isAmountPlaceholder,
-                errorMessage: viewModel.errorMessage,
-                isCompact: isCompact,
-                keystrokes: viewModel.keystrokes
-            )
-
-            metaPills
-                .padding(.top, DS.Spacing.sm)
-
-            NoteField(text: $viewModel.note, isFocused: $isNoteFocused)
-                .padding(.top, Metrics.noteTop)
-
-            if viewModel.isTransfer {
-                transferSection
-                    .padding(.top, DS.Spacing.md)
-            } else {
-                carousel
-                    .padding(.top, DS.Spacing.md)
-                    .padding(.horizontal, -DS.Spacing.xl)
-            }
-
-            Spacer(minLength: isCompact ? .zero : DS.Spacing.sm)
-
-            CalculatorKeypad { key in
-                isNoteFocused = false
-                viewModel.input(key)
-            }
-            // Клавиши забирают место раньше пустого промежутка над ними
-            .layoutPriority(1)
-
-            saveButton
-                .padding(.top, Metrics.saveTop)
+        // GeometryReader в корне листа: иначе лист все равно поджимает экран под клавиатуру
+        // заметки, хотя `.ignoresSafeArea(.keyboard)` стоит
+        GeometryReader { _ in
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(.horizontal, DS.Spacing.xl)
-        .padding(.top, Metrics.topPadding)
-        .padding(.bottom, DS.Spacing.sm)
-        .background(DS.Color.bg)
-        .onGeometryChange(for: Bool.self) { $0.size.height < Metrics.compactHeight } action: { isCompact = $0 }
-        // Клавиатура заметки перекрывает калькулятор, а не сдвигает экран
+        // Клавиатура заметки перекрывает калькулятор, а не сдвигает и не сжимает экран
         .ignoresSafeArea(.keyboard)
+        .background(DS.Color.bg)
         .presentationDetents([.large])
         .presentationBackground(DS.Color.bg)
         .presentationCornerRadius(DS.Radius.sheet)
@@ -192,14 +160,62 @@ struct AddTransactionView: View {
         }
         .saveErrorAlert(isPresented: $viewModel.showingSaveError)
     }
+
 }
 
 // MARK: - Subviews
 
 private extension AddTransactionView {
 
+    /// Все содержимое листа: шапка, сумма, пилюли, заметка, лента или перевод, клавиатура
+    var content: some View {
+        VStack(spacing: .zero) {
+            header
+
+            AmountHeaderView(
+                expression: viewModel.expressionText,
+                amount: viewModel.amountText,
+                isPlaceholder: viewModel.isAmountPlaceholder,
+                errorMessage: viewModel.errorMessage,
+                isCompact: isCompact,
+                keystrokes: viewModel.keystrokes
+            )
+
+            metaPills
+                .padding(.top, DS.Spacing.sm)
+
+            NoteField(text: $viewModel.note, isFocused: $isNoteFocused)
+                .padding(.top, DS.AddTransaction.noteTop)
+
+            if viewModel.isTransfer {
+                transferSection
+                    .padding(.top, DS.Spacing.md)
+            } else {
+                carousel
+                    .padding(.top, DS.Spacing.md)
+                    .padding(.horizontal, -DS.Spacing.xl)
+            }
+
+            Spacer(minLength: isCompact ? .zero : DS.Spacing.sm)
+
+            CalculatorKeypad { key in
+                isNoteFocused = false
+                viewModel.input(key)
+            }
+            // Клавиши забирают место раньше пустого промежутка над ними
+            .layoutPriority(1)
+
+            saveButton
+                .padding(.top, DS.AddTransaction.saveTop)
+        }
+        .padding(.horizontal, DS.Spacing.xl)
+        .padding(.top, DS.AddTransaction.topPadding)
+        .padding(.bottom, DS.Spacing.sm)
+        .onGeometryChange(for: Bool.self) { $0.size.height < DS.AddTransaction.compactHeight } action: { isCompact = $0 }
+    }
+
     var header: some View {
-        HStack(spacing: Metrics.headerSpacing) {
+        HStack(spacing: DS.AddTransaction.headerSpacing) {
             IconButton(icon: DS.Icon.close, accessibilityLabel: AppString.accessibilityClose, action: handleClose)
 
             SegmentedSwitch(selection: $viewModel.kind, options: kindOptions, labelSize: .compact)
@@ -223,7 +239,7 @@ private extension AddTransactionView {
             showingDeleteAlert = true
         } label: {
             DS.Icon.trash
-                .font(.system(size: DS.Size.iconL, weight: .semibold))
+                .dsIcon(DS.Size.iconL, weight: .semibold)
                 .frame(height: DS.Size.control)
         }
         .buttonStyle(PressIntoShadowStyle(variant: .danger))
@@ -251,14 +267,14 @@ private extension AddTransactionView {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(Metrics.pillMinimumScale)
+        .minimumScaleFactor(DS.AddTransaction.pillMinimumScale)
     }
 
     @ViewBuilder
     var accountPill: some View {
         if let account = viewModel.availableFromAccount {
             MetaPill(
-                leading: .badge(Image(systemName: account.icon), DS.accountColor(named: account.color)),
+                leading: .badge(Image(systemName: account.icon), DS.AccountColor(name: account.color)),
                 title: account.name,
                 value: MoneyFormat.money(account.currentBalance),
                 accessibilityHint: AppString.dsChooseAccountHint
@@ -305,7 +321,7 @@ private extension AddTransactionView {
     func overdraftWarning(_ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Spacing.sm) {
             DS.Icon.warning
-                .font(.system(size: DS.Size.iconS, weight: .semibold))
+                .dsIcon(DS.Size.iconS, weight: .semibold)
                 .accessibilityHidden(true)
 
             Text(text)
@@ -325,7 +341,7 @@ private extension AddTransactionView {
         return TransferAccountsCard.Row(
             name: account.name,
             icon: Image(systemName: account.icon),
-            color: DS.accountColor(named: account.color),
+            color: DS.AccountColor(name: account.color),
             balance: MoneyFormat.money(balance.current),
             balanceAfter: balance.after.map(MoneyFormat.money),
             isNegativeAfter: balance.isNegativeAfter
@@ -450,19 +466,6 @@ private enum AccountSheet: Identifiable, Hashable {
     }
 }
 
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/AddTransaction.html` (.sheet, .seg, .note, .cta)
-    static let topPadding: CGFloat = 10
-    static let headerSpacing: CGFloat = 10
-    static let noteTop: CGFloat = 10
-    static let saveTop: CGFloat = 10
-    static let pillMinimumScale: CGFloat = 0.8
-    /// Ниже этой высоты листа экран целиком не помещается в обычных размерах
-    static let compactHeight: CGFloat = 700
-}
-
 // MARK: - Previews
 
 #if DEBUG
@@ -471,6 +474,8 @@ private struct AddTransactionPreview: View {
     let fixture: Fixture
     /// Открыть на редактирование первую операцию этого вида
     var editedKind: TransactionKind?
+    /// Алерт «Не удалось сохранить» поверх листа
+    var showsSaveError = false
 
     var body: some View {
         let environment = FixtureEnvironment(fixture)
@@ -480,7 +485,12 @@ private struct AddTransactionPreview: View {
 
         Color.clear
             .sheet(isPresented: .constant(true)) {
-                AddTransactionView(transaction: transaction, accountSelection: AccountSelectionStore()) { _ in }
+                if showsSaveError {
+                    AddTransactionView(transaction: transaction, accountSelection: AccountSelectionStore()) { _ in }
+                        .saveErrorPreview()
+                } else {
+                    AddTransactionView(transaction: transaction, accountSelection: AccountSelectionStore()) { _ in }
+                }
             }
             .fixture(environment)
     }
@@ -513,7 +523,21 @@ private struct AddTransactionPreview: View {
         .preferredColorScheme(.dark)
 }
 
-#Preview("Пусто: нет счетов и категорий") {
+#Preview("Пусто: нет счетов и категорий · светлая") {
     AddTransactionPreview(fixture: .empty)
+}
+
+#Preview("Пусто: нет счетов и категорий · темная") {
+    AddTransactionPreview(fixture: .empty)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Ошибка сохранения · светлая") {
+    AddTransactionPreview(fixture: .sample, editedKind: .expense, showsSaveError: true)
+}
+
+#Preview("Ошибка сохранения · темная") {
+    AddTransactionPreview(fixture: .sample, editedKind: .expense, showsSaveError: true)
+        .preferredColorScheme(.dark)
 }
 #endif

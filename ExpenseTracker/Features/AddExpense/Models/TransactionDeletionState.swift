@@ -8,6 +8,8 @@ final class TransactionDeletionState {
     var showingDeleteConfirmation = false
     var showingSaveError = false
     private(set) var undoAction: TransactionUndoAction?
+    /// «Уменьшить движение»: View передает сюда значение из `@Environment(\.accessibilityReduceMotion)`
+    var reduceMotion = false
     private var undoDismissTask: Task<Void, Never>?
 
     /// Удаляет без вопросов — подтверждение уже получено в алерте; тост «Отменить» страхует от ошибки
@@ -57,7 +59,7 @@ final class TransactionDeletionState {
         undoDismissTask?.cancel()
         undoDismissTask = nil
 
-        withAnimation(Self.animation(DS.Motion.overlay)) {
+        withAnimation(animation(DS.Motion.overlay)) {
             undoAction = nil
         }
     }
@@ -68,7 +70,7 @@ final class TransactionDeletionState {
     private func showUndo(_ action: TransactionUndoAction) {
         undoDismissTask?.cancel()
 
-        withAnimation(Self.animation(DS.Motion.overlay)) {
+        withAnimation(animation(DS.Motion.overlay)) {
             undoAction = action
         }
 
@@ -82,7 +84,7 @@ final class TransactionDeletionState {
     /// Изменение списка анимируется; при ошибке тост не показывается, а экран сообщает о ней
     private func perform(_ change: () throws -> Void, onSuccess: () -> Void) {
         do {
-            try withAnimation(Self.animation(DS.Motion.overlay)) {
+            try withAnimation(animation(DS.Motion.overlay)) {
                 try change()
             }
             onSuccess()
@@ -91,8 +93,8 @@ final class TransactionDeletionState {
         }
     }
 
-    private static func animation(_ animation: Animation) -> Animation? {
-        UIAccessibility.isReduceMotionEnabled ? nil : animation
+    private func animation(_ animation: Animation) -> Animation? {
+        reduceMotion ? nil : animation
     }
 
     private enum Constants {

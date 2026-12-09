@@ -8,7 +8,7 @@ import Testing
 @Suite(.serialized)
 struct AccountSelectionSnapshotTests {
     private func environment(empty: Bool = false) throws -> FixtureEnvironment {
-        let environment = FixtureEnvironment(.empty)
+        let environment = SnapshotEnvironment.make(.empty)
         if !empty {
             let specs: [(String, String, String, Decimal)] = [
                 ("Основная карта", "wallet.bifold", "yellow", 493_050),

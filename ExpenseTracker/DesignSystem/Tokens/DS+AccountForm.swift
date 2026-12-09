@@ -3,14 +3,14 @@ import SwiftUI
 extension DS {
     /// Размеры из AccountForm.html и AccountFormEdit.html.
     enum AccountForm {
-        static let spacing: CGFloat = 14
+        static let spacing = DS.Spacing.mdPlus
         static let previewHeight: CGFloat = 120
-        static let previewRadius: CGFloat = 16
-        static let previewVerticalPadding: CGFloat = 14
+        static let previewRadius = DS.Radius.tile
+        static let previewVerticalPadding = DS.Spacing.mdPlus
         static let iconSize: CGFloat = 34
         static let iconRadius: CGFloat = 9
         static let paletteColumns = 6
-        static let paletteSpacing: CGFloat = 10
+        static let paletteSpacing = DS.Spacing.smPlus
         static let swatchHeight: CGFloat = 40
         static let swatchRadius: CGFloat = 10
         static let selectionGap: CGFloat = 3

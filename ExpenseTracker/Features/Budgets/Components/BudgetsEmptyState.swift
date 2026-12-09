@@ -40,8 +40,8 @@ struct BudgetsEmptyState: View {
 
             Text(AppString.budgetsHowItWorks)
                 .dsLabel()
-                .padding(.horizontal, Metrics.sectionInset)
-                .padding(.top, Metrics.sectionTop)
+                .padding(.horizontal, DS.BudgetsEmpty.sectionInset)
+                .padding(.top, DS.BudgetsEmpty.sectionTop)
                 .padding(.bottom, DS.Spacing.sm)
                 .accessibilityAddTraits(.isHeader)
 
@@ -57,11 +57,11 @@ private extension BudgetsEmptyState {
     var promptCard: some View {
         VStack(spacing: .zero) {
             AppImage.limitTarget
-                .font(.system(size: Metrics.iconSize, weight: .semibold))
+                .dsIcon(DS.BudgetsEmpty.iconSize, weight: .semibold)
                 .foregroundStyle(DS.Color.onAccent)
-                .frame(width: Metrics.iconFrame, height: Metrics.iconFrame)
-                .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.tabBar))
-                .brutalBorder(radius: DS.Radius.tabBar)
+                .frame(width: DS.BudgetsEmpty.iconFrame, height: DS.BudgetsEmpty.iconFrame)
+                .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: DS.Radius.tile))
+                .brutalBorder(radius: DS.Radius.tile)
                 .accessibilityHidden(true)
 
             Text(AppString.budgetsEmptyTitle)
@@ -73,11 +73,11 @@ private extension BudgetsEmptyState {
             Text(AppString.budgetsEmptyHint)
                 .font(DS.Font.bodySmall)
                 .foregroundStyle(DS.Color.ink2)
-                .frame(maxWidth: Metrics.hintWidth)
-                .padding(.top, Metrics.hintTop)
+                .frame(maxWidth: DS.BudgetsEmpty.hintWidth)
+                .padding(.top, DS.BudgetsEmpty.hintTop)
 
             PrimaryButton(title: AppString.budgetsSetMonthlyLimit, icon: DS.Icon.plus, action: onSetLimit)
-                .padding(.top, Metrics.buttonTop)
+                .padding(.top, DS.BudgetsEmpty.buttonTop)
 
             Button(action: onAddBudget) {
                 Text(AppString.budgetsAddCategoryBudget)
@@ -86,15 +86,15 @@ private extension BudgetsEmptyState {
                     .frame(maxWidth: .infinity, minHeight: DS.Size.menuRow)
             }
             .buttonStyle(.outlineClick)
-            .padding(.top, Metrics.buttonSpacing)
+            .padding(.top, DS.BudgetsEmpty.buttonSpacing)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Metrics.cardVerticalPadding)
-        .padding(.horizontal, Metrics.cardHorizontalPadding)
+        .padding(.vertical, DS.BudgetsEmpty.cardVerticalPadding)
+        .padding(.horizontal, DS.BudgetsEmpty.cardHorizontalPadding)
         .background {
             HatchPattern(stripeWidth: HatchPattern.Metrics.wideStripeWidth)
-                .opacity(Metrics.hatchOpacity)
+                .opacity(DS.BudgetsEmpty.hatchOpacity)
         }
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card))
         .overlay {
@@ -122,11 +122,11 @@ private extension BudgetsEmptyState {
             Text(step.number, format: .number)
                 .font(DS.Font.money)
                 .foregroundStyle(DS.Color.onAccent)
-                .frame(width: Metrics.numberSide, height: Metrics.numberSide)
-                .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: Metrics.numberRadius))
-                .brutalBorder(radius: Metrics.numberRadius)
+                .frame(width: DS.BudgetsEmpty.numberSide, height: DS.BudgetsEmpty.numberSide)
+                .background(DS.Color.accent, in: RoundedRectangle(cornerRadius: DS.BudgetsEmpty.numberRadius))
+                .brutalBorder(radius: DS.BudgetsEmpty.numberRadius)
 
-            VStack(alignment: .leading, spacing: Metrics.stepTextSpacing) {
+            VStack(alignment: .leading, spacing: DS.BudgetsEmpty.stepTextSpacing) {
                 Text(step.title)
                     .font(DS.Font.bodyBold)
                     .foregroundStyle(DS.Color.ink)
@@ -139,33 +139,10 @@ private extension BudgetsEmptyState {
         }
         .padding(.vertical, DS.Spacing.sm)
         .padding(.leading, DS.Spacing.md)
-        .padding(.trailing, Metrics.rowTrailing)
-        .frame(minHeight: Metrics.rowHeight)
+        .padding(.trailing, DS.BudgetsEmpty.rowTrailing)
+        .frame(minHeight: DS.BudgetsEmpty.rowHeight)
         .accessibilityElement(children: .combine)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/BudgetsEmpty.html`
-    static let cardVerticalPadding: CGFloat = 26
-    static let cardHorizontalPadding: CGFloat = 18
-    /// Штриховка фона вдвое бледнее штриховки остатка: rgba(17,17,17,.04) против .08
-    static let hatchOpacity: Double = 0.5
-    static let iconFrame: CGFloat = 64
-    static let iconSize: CGFloat = 30
-    static let hintTop: CGFloat = 6
-    static let hintWidth: CGFloat = 270
-    static let buttonTop: CGFloat = 18
-    static let buttonSpacing: CGFloat = 10
-    static let sectionTop: CGFloat = 22
-    static let sectionInset: CGFloat = 2
-    static let numberSide: CGFloat = 34
-    static let numberRadius: CGFloat = 9
-    static let stepTextSpacing: CGFloat = 2
-    static let rowTrailing: CGFloat = 14
-    static let rowHeight: CGFloat = 56
 }
 
 // MARK: - Previews

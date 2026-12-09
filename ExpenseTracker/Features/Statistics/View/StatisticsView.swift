@@ -42,7 +42,7 @@ struct StatisticsView: View {
                         total: viewModel.totalAmount,
                         title: viewModel.totalTitle
                     )
-                    .padding(.top, Metrics.chartTop)
+                    .padding(.top, DS.Statistics.chartTop)
 
                     if viewModel.isEmpty {
                         emptyState
@@ -65,12 +65,13 @@ struct StatisticsView: View {
         .background(DS.Color.bg)
         .sensoryFeedback(.impact(weight: .light), trigger: selectedStatistic) { _, statistic in statistic != nil }
         .sensoryFeedback(.selection, trigger: viewModel.selectedType)
-        .sheet(item: $selectedStatistic, onDismiss: viewModel.fetchData) { statistic in
+        .fullScreenCover(item: $selectedStatistic, onDismiss: viewModel.fetchData) { statistic in
             CategoryTransactionsView(
                 category: statistic.category,
                 scope: viewModel.categoryTransactionsScope,
                 accountSelection: viewModel.accountSelection
             )
+            .presentationBackground(DS.Color.bg)
         }
         .sheet(isPresented: $showingAccountsView) {
             AccountSelectionSheet(selectedAccount: viewModel.selectedAccount) { account in
@@ -106,7 +107,7 @@ private extension StatisticsView {
             Text(AppString.tabStatistics)
                 .font(DS.Font.screenTitle)
                 .foregroundStyle(DS.Color.ink)
-                .frame(minHeight: Metrics.titleHeight)
+                .frame(minHeight: DS.Statistics.titleHeight)
                 .padding(.top, DS.Spacing.xs)
                 .accessibilityAddTraits(.isHeader)
 
@@ -131,7 +132,7 @@ private extension StatisticsView {
                     onNext: viewModel.goToNextPeriod
                 )
             }
-            .padding(.top, Metrics.rowSpacing)
+            .padding(.top, DS.Statistics.rowSpacing)
 
             SegmentedSwitch(
                 selection: $viewModel.selectedType,
@@ -140,7 +141,7 @@ private extension StatisticsView {
                     .init(value: .income, title: AppString.incomes, icon: AppImage.incomeDirection)
                 ]
             )
-            .padding(.top, Metrics.rowSpacing)
+            .padding(.top, DS.Statistics.rowSpacing)
             .accessibilityLabel(AppString.transactionType)
         }
     }
@@ -150,14 +151,14 @@ private extension StatisticsView {
             Text(AppString.noData)
                 .font(DS.Font.dialogTitle)
                 .foregroundStyle(DS.Color.ink)
-                .padding(.top, Metrics.emptyTitleTop)
+                .padding(.top, DS.Statistics.emptyTitleTop)
                 .accessibilityAddTraits(.isHeader)
 
             Text(viewModel.emptyStateHint)
                 .font(DS.Font.bodySmall)
                 .foregroundStyle(DS.Color.ink2)
-                .frame(maxWidth: Metrics.hintWidth)
-                .padding(.top, Metrics.hintTop)
+                .frame(maxWidth: DS.Statistics.hintWidth)
+                .padding(.top, DS.Statistics.hintTop)
 
             // Данные мог скрыть фильтр периода — предлагаем посмотреть за все время
             if viewModel.isFilteredByPeriod {
@@ -181,18 +182,6 @@ private extension StatisticsView {
     var accountBalance: Decimal {
         viewModel.selectedAccount?.currentBalance ?? viewModel.totalBalance
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Statistics.html` и `StatisticsEmpty.html`
-    static let titleHeight: CGFloat = 48
-    static let rowSpacing: CGFloat = 10
-    static let chartTop: CGFloat = 18
-    static let emptyTitleTop: CGFloat = 22
-    static let hintTop: CGFloat = 6
-    static let hintWidth: CGFloat = 260
 }
 
 // MARK: - Hashable for Navigation

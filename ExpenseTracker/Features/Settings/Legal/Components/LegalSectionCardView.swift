@@ -13,49 +13,72 @@ struct LegalSectionCardView: View {
     // MARK: - Properties
 
     let number: Int
-    let accentColor: Color
+    let color: DS.CategoryColor
     let title: String
     let content: String
 
     // MARK: - Body
 
     var body: some View {
-        AppCardView {
-            VStack(alignment: .leading, spacing: AppSpacing.medium) {
-                HStack(spacing: AppSpacing.medium) {
-                    numberBadge
+        Card {
+            VStack(alignment: .leading, spacing: DS.Spacing.smPlus) {
+                HStack(spacing: DS.Spacing.md) {
+                    numberTile
 
-                    AppText(title, style: .bodySmall)
+                    Text(title)
+                        .font(DS.Font.bodyBold)
+                        .foregroundStyle(DS.Color.ink)
+                        .accessibilityAddTraits(.isHeader)
                 }
 
                 // Внутри разделов есть адреса поддержки — их должно быть можно скопировать
-                AppText(content, style: .bodySmaller, color: AppColor.textSecondary)
+                Text(content)
+                    .font(DS.Font.bodySmall)
+                    .foregroundStyle(DS.Color.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
     // MARK: - Subviews
 
-    private var numberBadge: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: AppRadius.medium, style: .continuous)
-                .fill(accentColor.opacity(0.15))
-                .frame(width: AppSize.iconMedium, height: AppSize.iconMedium)
+    private var numberTile: some View {
+        let size = CategoryTile.Size.medium
 
-            AppText(String(number), style: .bodySmall, color: accentColor)
-        }
+        return Text(number.formatted())
+            .font(DS.Font.money)
+            .foregroundStyle(color.foreground)
+            .frame(width: size.side, height: size.side)
+            .background(color.color, in: RoundedRectangle(cornerRadius: size.radius))
+            .brutalBorder(radius: size.radius)
+            .accessibilityHidden(true)
     }
 }
 
-#Preview {
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Светлая") {
     LegalSectionCardView(
         number: 1,
-        accentColor: AppColor.decorativePurple,
+        color: .purple,
         title: AppString.privacySection1Title,
         content: AppString.privacySection1Content
     )
-    .padding(AppSpacing.large)
-    .background(AppColor.background)
+    .padding(DS.Spacing.xl)
+    .background(DS.Color.bg)
 }
+
+#Preview("Тёмная") {
+    LegalSectionCardView(
+        number: 2,
+        color: .yellow,
+        title: AppString.termsSection1Title,
+        content: AppString.termsSection1Content
+    )
+    .padding(DS.Spacing.xl)
+    .background(DS.Color.bg)
+    .preferredColorScheme(.dark)
+}
+#endif

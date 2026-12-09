@@ -112,8 +112,9 @@ private extension BrutalTextField {
 
         switch kind {
         case .text:
+            // Введенное значение — Semibold, подсказка — Regular (`AccountFormEdit.html`, .field b)
             TextField(label, text: $text, prompt: prompt)
-                .font(DS.Font.body)
+                .font(text.isEmpty ? DS.Font.body : DS.Font.bodyBold)
                 .foregroundStyle(DS.Color.ink)
                 .multilineTextAlignment(showsInlineLabel ? .trailing : .leading)
                 .focused($isFocused)

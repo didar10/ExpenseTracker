@@ -77,7 +77,10 @@ private struct BrutalMenuModifier: ViewModifier {
     let minWidth: CGFloat
     let liftsSource: Bool
 
-    @State private var sourceFrame: CGRect = .zero
+    /// Рамка источника в объекте, а не в значении: лист меню читает ее в своем body
+    /// и обновляется вместе с ней. Значение, захваченное замыканием fullScreenCover,
+    /// оставалось нулевым, если body модификатора не перерисовывался — меню прилипало к углу
+    @State private var source = BrutalMenuSource()
 
     // MARK: - Body
 
@@ -86,11 +89,11 @@ private struct BrutalMenuModifier: ViewModifier {
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .global)
             } action: { frame in
-                sourceFrame = frame
+                source.frame = frame
             }
             .modifier(BrutalOverlayPresenter(isPresented: $isPresented) { dismiss in
                 BrutalMenuLayout(
-                    sourceFrame: sourceFrame,
+                    source: source,
                     alignment: alignment,
                     lifted: liftsSource ? AnyView(liftedSource(content)) : nil
                 ) {
@@ -111,6 +114,14 @@ private struct BrutalMenuModifier: ViewModifier {
     }
 }
 
+// MARK: - Source
+
+/// Рамка источника меню в координатах окна
+@Observable
+private final class BrutalMenuSource {
+    var frame: CGRect = .zero
+}
+
 // MARK: - Layout
 
 /// Ставит меню у источника: под ним, а если не помещается — над ним
@@ -118,49 +129,83 @@ private struct BrutalMenuLayout<Menu: View>: View {
 
     // MARK: - Properties
 
-    let sourceFrame: CGRect
+    let source: BrutalMenuSource
     let alignment: HorizontalAlignment
     let lifted: AnyView?
     @ViewBuilder let menu: Menu
-
-    @State private var menuSize: CGSize = .zero
 
     // MARK: - Body
 
     var body: some View {
         GeometryReader { proxy in
-            ZStack(alignment: .topLeading) {
+            BrutalMenuPlacement(
+                sourceFrame: source.frame,
+                alignment: alignment,
+                safeArea: proxy.safeAreaInsets
+            ) {
                 if let lifted {
                     lifted
-                        .frame(width: sourceFrame.width, height: sourceFrame.height)
-                        .offset(x: sourceFrame.minX, y: sourceFrame.minY)
+                        .frame(width: source.frame.width, height: source.frame.height)
+                        .layoutValue(key: IsLiftedSource.self, value: true)
                 }
 
                 menu
-                    .fixedSize()
-                    .onGeometryChange(for: CGSize.self) { $0.size } action: { menuSize = $0 }
-                    .offset(menuOrigin(in: proxy))
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .ignoresSafeArea()
+    }
+}
+
+/// Помечает приподнятую копию источника: она встает точно на место источника
+private struct IsLiftedSource: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Раскладка вместо смещения по измеренному размеру: размер меню известен
+/// до первого кадра, и меню не прыгает из угла на место при появлении
+private struct BrutalMenuPlacement: Layout {
+
+    // MARK: - Properties
+
+    let sourceFrame: CGRect
+    let alignment: HorizontalAlignment
+    let safeArea: EdgeInsets
+
+    // MARK: - Layout
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            if subview[IsLiftedSource.self] {
+                subview.place(
+                    at: CGPoint(x: bounds.minX + sourceFrame.minX, y: bounds.minY + sourceFrame.minY),
+                    proposal: ProposedViewSize(sourceFrame.size)
+                )
+            } else {
+                let size = subview.sizeThatFits(.unspecified)
+                let origin = menuOrigin(size: size, in: bounds)
+                subview.place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: ProposedViewSize(size))
+            }
+        }
     }
 
     // MARK: - Private Methods
 
-    private func menuOrigin(in proxy: GeometryProxy) -> CGSize {
-        let bounds = proxy.size
-        let safeBottom = bounds.height - proxy.safeAreaInsets.bottom
+    private func menuOrigin(size: CGSize, in bounds: CGRect) -> CGPoint {
+        let safeBottom = bounds.height - safeArea.bottom
         let margin = BrutalMenuMetrics.screenMargin
 
-        let preferredX = alignment == .trailing ? sourceFrame.maxX - menuSize.width : sourceFrame.minX
-        let x = min(max(preferredX, margin), bounds.width - menuSize.width - margin)
+        let preferredX = alignment == .trailing ? sourceFrame.maxX - size.width : sourceFrame.minX
+        let x = min(max(preferredX, margin), bounds.width - size.width - margin)
 
         let below = sourceFrame.maxY + BrutalMenuMetrics.gap
-        let above = sourceFrame.minY - BrutalMenuMetrics.gap - menuSize.height
-        let y = below + menuSize.height <= safeBottom || above < proxy.safeAreaInsets.top ? below : above
+        let above = sourceFrame.minY - BrutalMenuMetrics.gap - size.height
+        let y = below + size.height <= safeBottom || above < safeArea.top ? below : above
 
-        return CGSize(width: x, height: y)
+        return CGPoint(x: x, y: y)
     }
 }
 
@@ -204,11 +249,11 @@ struct BrutalMenuList: View {
 
                 if item.isSelected {
                     DS.Icon.checkmark
-                        .font(.system(size: DS.Size.iconM, weight: .bold))
+                        .dsIcon(DS.Size.iconM, weight: .bold)
                         .accessibilityHidden(true)
                 } else if let icon = item.icon {
                     icon
-                        .font(.system(size: DS.Size.iconM, weight: .medium))
+                        .dsIcon(DS.Size.iconM, weight: .medium)
                         .accessibilityHidden(true)
                 }
             }

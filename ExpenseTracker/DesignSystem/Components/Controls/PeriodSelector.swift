@@ -74,7 +74,7 @@ private extension PeriodSelector {
                     .lineLimit(1)
 
                 DS.Icon.chevronDown
-                    .font(.system(size: DS.Size.iconXS, weight: .bold))
+                    .dsIcon(DS.Size.iconXS, weight: .bold)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, showsArrows ? Metrics.titlePadding : Metrics.titleOnlyPadding)
@@ -82,12 +82,13 @@ private extension PeriodSelector {
         }
         .buttonStyle(.outlineClickSegment)
         .accessibilityHint(AppString.dsChoosePeriodHint)
+        .accessibilityIdentifier(AccessibilityID.periodTitle)
     }
 
     func arrow(_ icon: Image, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             icon
-                .font(.system(size: DS.Size.iconM, weight: .bold))
+                .dsIcon(DS.Size.iconM, weight: .bold)
                 .frame(width: arrowWidth)
                 .frame(maxHeight: .infinity)
         }

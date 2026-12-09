@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// Страница приветственного экрана: иконка, заголовок и пояснение.
+/// Страница приветственного экрана: крупная плитка, заголовок и пояснение.
 /// Части появляются по очереди, поэтому взгляд идет сверху вниз
 struct OnboardingPageContentView: View {
 
@@ -19,12 +19,12 @@ struct OnboardingPageContentView: View {
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: AppSpacing.xxxLarge) {
-            heroIcon
+        VStack(spacing: DS.Spacing.xxxl) {
+            heroTile
 
             textBlock
         }
-        .padding(.horizontal, AppSpacing.xLarge)
+        .padding(.horizontal, DS.Spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
     }
@@ -34,37 +34,32 @@ struct OnboardingPageContentView: View {
 
 private extension OnboardingPageContentView {
 
-    var heroIcon: some View {
-        ZStack {
-            Circle()
-                .fill(page.accentColor.opacity(Constants.outerCircleOpacity))
-                .frame(width: AppSize.onboardingHero, height: AppSize.onboardingHero)
-
-            Circle()
-                .fill(page.accentColor.opacity(Constants.innerCircleOpacity))
-                .frame(width: AppSize.onboardingHeroInner, height: AppSize.onboardingHeroInner)
-
-            page.icon
-                .font(.system(size: AppSize.glyphOnboarding, weight: .semibold))
-                .foregroundStyle(page.accentColor)
-        }
-        .onboardingAppearance(isVisible: isVisible)
-        .accessibilityHidden(true)
+    var heroTile: some View {
+        page.icon
+            .dsIcon(DS.InfoScreens.onboardingIcon, weight: .semibold, relativeTo: .largeTitle)
+            .foregroundStyle(page.color.foreground)
+            .frame(width: DS.InfoScreens.onboardingTile, height: DS.InfoScreens.onboardingTile)
+            .background(page.color.color, in: RoundedRectangle(cornerRadius: DS.InfoScreens.onboardingTileRadius))
+            .brutalBorder(radius: DS.InfoScreens.onboardingTileRadius)
+            .onboardingAppearance(isVisible: isVisible)
+            .accessibilityHidden(true)
     }
 
     var textBlock: some View {
-        VStack(spacing: AppSpacing.medium) {
-            AppText(page.title, style: .onboardingTitle, alignment: .center)
+        VStack(spacing: DS.Spacing.md) {
+            Text(page.title)
+                .font(DS.Font.screenTitle)
+                .foregroundStyle(DS.Color.ink)
                 .onboardingAppearance(isVisible: isVisible, delay: Constants.titleDelay)
 
-            AppText(
-                page.subtitle,
-                style: .body,
-                color: AppColor.textSecondary,
-                alignment: .center
-            )
-            .onboardingAppearance(isVisible: isVisible, delay: Constants.subtitleDelay)
+            Text(page.subtitle)
+                .font(DS.Font.body)
+                .foregroundStyle(DS.Color.ink2)
+                .frame(maxWidth: DS.InfoScreens.textWidth)
+                .onboardingAppearance(isVisible: isVisible, delay: Constants.subtitleDelay)
         }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
     }
 }
@@ -73,20 +68,35 @@ private extension OnboardingPageContentView {
 
 private extension OnboardingPageContentView {
 
+    /// Задержки появления — анимация, а не геометрия
     enum Constants {
-        static let outerCircleOpacity: Double = 0.1
-        static let innerCircleOpacity: Double = 0.16
         static let titleDelay: Double = 0.07
         static let subtitleDelay: Double = 0.14
     }
 }
 
-#Preview("Приветствие") {
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Приветствие · светлая") {
     OnboardingPageContentView(page: .welcome, isVisible: true)
-        .background(AppColor.background)
+        .background(DS.Color.bg)
 }
 
-#Preview("Бюджеты") {
-    OnboardingPageContentView(page: .budgets, isVisible: true)
-        .background(AppColor.background)
+#Preview("Приветствие · тёмная") {
+    OnboardingPageContentView(page: .welcome, isVisible: true)
+        .background(DS.Color.bg)
+        .preferredColorScheme(.dark)
 }
+
+#Preview("Бюджеты · светлая") {
+    OnboardingPageContentView(page: .budgets, isVisible: true)
+        .background(DS.Color.bg)
+}
+
+#Preview("Бюджеты · тёмная") {
+    OnboardingPageContentView(page: .budgets, isVisible: true)
+        .background(DS.Color.bg)
+        .preferredColorScheme(.dark)
+}
+#endif

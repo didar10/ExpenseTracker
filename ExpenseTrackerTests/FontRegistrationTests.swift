@@ -32,7 +32,7 @@ struct FontRegistrationTests {
     /// Крупные суммы набираются Unbounded — знак ₸ должен быть в самом шрифте.
     /// В JetBrains Mono его нет: в суммах списков ₸ берется из системного шрифта,
     /// так же, как в макетах (`--mono: "JetBrains Mono", ui-monospace, …`)
-    @Test(arguments: [DS.FontName.unboundedMedium, .unboundedSemiBold, .unboundedBold])
+    @Test(arguments: [DS.FontName.unboundedMedium, .unboundedBold])
     func displayFontHasTengeSign(_ font: DS.FontName) throws {
         try expect(font, covers: Constants.tengeSign)
     }

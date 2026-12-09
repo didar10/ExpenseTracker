@@ -25,14 +25,14 @@ struct CategoryDonutChart: View {
         ZStack {
             if statistics.isEmpty {
                 EmptyRing()
-                    .frame(width: Metrics.emptyDiameter, height: Metrics.emptyDiameter)
+                    .frame(width: DS.DonutChart.emptyDiameter, height: DS.DonutChart.emptyDiameter)
             } else {
                 chart
             }
 
             centerLabel
         }
-        .frame(width: Metrics.diameter, height: Metrics.diameter)
+        .frame(width: DS.DonutChart.diameter, height: DS.DonutChart.diameter)
         .frame(maxWidth: .infinity)
     }
 }
@@ -45,7 +45,7 @@ private extension CategoryDonutChart {
         Chart(statistics) { statistic in
             SectorMark(
                 angle: .value(AppString.amount, statistic.amount),
-                innerRadius: .ratio(Metrics.innerRatio)
+                innerRadius: .ratio(DS.DonutChart.innerRatio)
             )
             .foregroundStyle(statistic.color.color)
             .accessibilityLabel(statistic.category.name)
@@ -56,14 +56,14 @@ private extension CategoryDonutChart {
         .transaction { $0.animation = nil }
         // SectorMark не умеет обводку — контуры и границы сегментов рисуются поверх
         .overlay {
-            SectorOutline(fractions: statistics.map { $0.percentage(of: total) }, innerRatio: Metrics.innerRatio)
+            SectorOutline(fractions: statistics.map { $0.percentage(of: total) }, innerRatio: DS.DonutChart.innerRatio)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
     }
 
     var centerLabel: some View {
-        VStack(spacing: Metrics.labelSpacing) {
+        VStack(spacing: DS.DonutChart.labelSpacing) {
             Text(title)
                 .dsLabel()
 
@@ -71,10 +71,10 @@ private extension CategoryDonutChart {
                 .font(DS.Font.amountM)
                 .foregroundStyle(DS.Color.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(Metrics.minimumScale)
+                .minimumScaleFactor(DS.DonutChart.minimumScale)
         }
         // Текст не выходит за внутренний круг
-        .frame(maxWidth: Metrics.diameter * Metrics.innerRatio - DS.Spacing.lg)
+        .frame(maxWidth: DS.DonutChart.diameter * DS.DonutChart.innerRatio - DS.Spacing.lg)
         .accessibilityElement(children: .combine)
     }
 }
@@ -124,7 +124,7 @@ private struct EmptyRing: View {
         Canvas { context, size in
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
             let outer = min(size.width, size.height) / 2
-            let inner = outer * Metrics.innerRatio
+            let inner = outer * DS.DonutChart.innerRatio
 
             var ring = Path()
             ring.addEllipse(in: CGRect(x: center.x - outer, y: center.y - outer, width: outer * 2, height: outer * 2))
@@ -133,8 +133,8 @@ private struct EmptyRing: View {
             context.drawLayer { layer in
                 layer.clip(to: ring, style: FillStyle(eoFill: true))
 
-                let step = Metrics.stripeWidth * 2 * Metrics.diagonalFactor
-                let base = Metrics.stripeWidth * Metrics.diagonalFactor
+                let step = DS.DonutChart.stripeWidth * 2 * DS.DonutChart.diagonalFactor
+                let base = DS.DonutChart.stripeWidth * DS.DonutChart.diagonalFactor
                 var x = -size.height
                 while x < size.width + size.height {
                     var stripe = Path()
@@ -154,20 +154,6 @@ private struct EmptyRing: View {
         }
         .accessibilityHidden(true)
     }
-}
-
-// MARK: - Metrics
-
-private enum Metrics {
-    /// Размеры из `Design/html/Statistics.html` и `StatisticsEmpty.html`
-    static let diameter: CGFloat = 300
-    static let emptyDiameter: CGFloat = 292
-    static let innerRatio: CGFloat = 0.62
-    static let labelSpacing: CGFloat = 4
-    static let minimumScale: CGFloat = 0.5
-    static let stripeWidth: CGFloat = 6
-    /// √2: ширина полосы под 45° в проекции на горизонталь
-    static let diagonalFactor: CGFloat = 2.squareRoot()
 }
 
 // MARK: - Previews

@@ -42,7 +42,6 @@ struct DesignSystemColorTests {
         Spec(asset: DS.Color.Name.grabber, light: "C9C5BC", dark: "48484A"),
         Spec(asset: DS.Color.Name.noCategory, light: "E6E3DC", dark: "3A3A3C"),
         Spec(asset: DS.Color.Name.inkDisabled, light: "C3C0B8", dark: "4A4A4E"),
-        Spec(asset: DS.Color.Name.onColorFill, light: "FFFFFF", dark: "FFFFFF"),
         // Темного варианта в макетах нет: подобран на шаг светлее bg
         Spec(asset: DS.Color.Name.emptyHatch, light: "E6E3DC", dark: "2A2A2C"),
         Spec(asset: DS.Color.Name.accountRed, light: "FFB0A8", dark: "8E3A33"),

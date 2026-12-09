@@ -48,8 +48,6 @@ extension DS {
         static let transferTile = SwiftUI.Color(Name.noCategory)
         /// Недоступный день в календаре — будущее
         static let inkDisabled = SwiftUI.Color(Name.inkDisabled)
-        /// Иконка на цветной плашке счета: белая в обеих темах
-        static let onColorFill = SwiftUI.Color(Name.onColorFill)
         /// Штриховка пустого кольца статистики — `StatisticsEmpty.html`
         static let emptyHatch = SwiftUI.Color(Name.emptyHatch)
         static let accountRed = SwiftUI.Color(Name.accountRed)
@@ -166,7 +164,6 @@ extension DS.Color {
         static let grabber = "DS/grabber"
         static let noCategory = "DS/noCategory"
         static let inkDisabled = "DS/inkDisabled"
-        static let onColorFill = "DS/onColorFill"
         static let emptyHatch = "DS/emptyHatch"
         static let accountRed = "DS/accountRed"
         static let accountTeal = "DS/accountTeal"
@@ -177,7 +174,7 @@ extension DS.Color {
         static let all = [
             bg, surface, ink, ink2, line, accent, income, danger, onAccent,
             overStripeStrong, overStripeSoft, scrim, dangerFill, onDanger, grabber, noCategory,
-            inkDisabled, onColorFill, emptyHatch, accountRed, accountTeal, accountLime, accountCyan, accountIndigo
+            inkDisabled, emptyHatch, accountRed, accountTeal, accountLime, accountCyan, accountIndigo
         ]
     }
 }
