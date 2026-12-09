@@ -54,7 +54,6 @@ struct CategoryTransactionsView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(DS.Color.bg.ignoresSafeArea())
-        .presentationDragIndicator(.hidden)
         .safeAreaInset(edge: .bottom, spacing: .zero) {
             if let undo = deletion.undoAction {
                 UndoToast(message: undo.message) {

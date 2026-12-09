@@ -81,11 +81,12 @@ struct CategoriesListView: View {
         .sheet(item: $editingCategory) { category in
             AddEditCategoryView(category: category)
         }
-        .sheet(item: $viewingCategory) { category in
+        .fullScreenCover(item: $viewingCategory) { category in
             CategoryTransactionsView(
                 category: category,
                 scope: CategoryTransactionsScope(period: .month, interval: summary.interval, title: summary.title, type: selectedType)
             )
+            .presentationBackground(DS.Color.bg)
         }
         .brutalAlert(
             isPresented: $viewModel.showDeleteAlert,

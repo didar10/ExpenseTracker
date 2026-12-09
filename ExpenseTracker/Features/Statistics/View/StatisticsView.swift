@@ -65,12 +65,13 @@ struct StatisticsView: View {
         .background(DS.Color.bg)
         .sensoryFeedback(.impact(weight: .light), trigger: selectedStatistic) { _, statistic in statistic != nil }
         .sensoryFeedback(.selection, trigger: viewModel.selectedType)
-        .sheet(item: $selectedStatistic, onDismiss: viewModel.fetchData) { statistic in
+        .fullScreenCover(item: $selectedStatistic, onDismiss: viewModel.fetchData) { statistic in
             CategoryTransactionsView(
                 category: statistic.category,
                 scope: viewModel.categoryTransactionsScope,
                 accountSelection: viewModel.accountSelection
             )
+            .presentationBackground(DS.Color.bg)
         }
         .sheet(isPresented: $showingAccountsView) {
             AccountSelectionSheet(selectedAccount: viewModel.selectedAccount) { account in

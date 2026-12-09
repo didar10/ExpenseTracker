@@ -23,7 +23,7 @@ struct SettingsRouteView: View {
 
         case .categories:
             CategoriesListView()
-                .settingsSheetPresentation()
+                .presentationBackground(DS.Color.bg)
 
         case .privacyPolicy:
             LegalDocumentView(document: .privacyPolicy)
